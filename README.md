@@ -55,6 +55,8 @@ To enable **Telegram Stars (`XTR`)** or **Inline Mode**, copy [`examples/pre_che
 
 ## 60-Second Quick Start
 
+**Prerequisites:** `Node.js >= 20` and a Telegram bot created via [`@BotFather`](https://t.me/BotFather) (`/newbot`).
+
 ```bash
 # 1. Clone or click "Use this template" on GitHub
 git clone https://github.com/SentinelBotsLabs/telegram-serverless-bot.git
@@ -71,6 +73,19 @@ npx tgcloud migrate --safe
 npx tgcloud push
 npx tgcloud webhook
 npx tgcloud tasks
+```
+
+**Optional — Enable `/` Command Autocomplete in Telegram:**
+In `@BotFather` -> `/setcommands` -> select your bot -> paste:
+
+```text
+start - Welcome & quick actions
+help - Show available commands
+menu - Interactive callback menu
+feedback - Multi-step feedback wizard
+remind - Delayed background reminder
+whoami - Inspect your Telegram IDs
+cancel - Cancel active dialog
 ```
 
 ---
