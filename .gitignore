@@ -1,0 +1,14 @@
+# Dependencies & local state
+node_modules/
+.tgcloud/
+.env
+.env.*
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent plans / trackers
+tracker.md
+*.implementation_plan.md

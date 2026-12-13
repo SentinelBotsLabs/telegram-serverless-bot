@@ -1,0 +1,180 @@
+import { beforeEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { __mock, apiCalls, db, enqueuedTasks } from 'sdk';
+import { eq } from 'sdk/db';
+import { outbox, users } from '../tgcloud/schema.js';
+import handleMessage from '../tgcloud/handlers/message.js';
+import handleCallbackQuery from '../tgcloud/handlers/callback_query.js';
+import sendBroadcast from '../tgcloud/tasks/sendBroadcast.js';
+
+describe('Handlers, Feature Modules & Broadcast Task', () => {
+  beforeEach((t) => {
+    __mock.resetAll();
+    t.mock.method(Date, 'now', () => __mock.getNow() * 1000);
+  });
+
+  it('handles /start with deep link, HTML-escapes user name, and skips duplicate update_id', async () => {
+    const msg = {
+      message_id: 1,
+      chat: { id: 1001, type: 'private' },
+      from: { id: 1001, first_name: '<b>Alice</b>', username: 'alice' },
+      text: '/start promo_1',
+    };
+
+    await handleMessage(msg, { update: { update_id: 555 } });
+    assert.equal(apiCalls.length, 1);
+    assert.match(apiCalls[0].params.text, /&lt;b&gt;Alice&lt;\/b&gt;/);
+    assert.match(apiCalls[0].params.text, /promo_1/);
+
+    const saved = await db.select().from(users).where(eq(users.id, 1001)).get();
+    assert.equal(saved.username, 'alice');
+
+    // Duplicate update_id ignored
+    await handleMessage(msg, { update: { update_id: 555 } });
+    assert.equal(apiCalls.length, 1);
+  });
+
+  it('releases update_id on transient failure so Telegram retry succeeds', async () => {
+    __mock.onApi('sendMessage', async () => {
+      throw new Error('Transient network failure');
+    });
+
+    await assert.rejects(
+      () =>
+        handleMessage(
+          { message_id: 1, chat: { id: 1009, type: 'private' }, from: { id: 1009 }, text: '/start' },
+          { update: { update_id: 888 } }
+        ),
+      /Transient network failure/
+    );
+
+    __mock.advanceTime(1);
+    __mock.onApi('sendMessage', async () => ({ message_id: 2 }));
+    await handleMessage(
+      { message_id: 1, chat: { id: 1009, type: 'private' }, from: { id: 1009 }, text: '/start' },
+      { update: { update_id: 888 } }
+    );
+    assert.equal(apiCalls.length, 2);
+  });
+
+  it('handles /menu and menu:page callback and blocks non-owner clicks in groups', async () => {
+    await handleMessage(
+      { message_id: 1, chat: { id: -1002, type: 'group' }, from: { id: 1002 }, text: '/menu' },
+      { update: { update_id: 556 } }
+    );
+    assert.equal(apiCalls[0].method, 'sendMessage');
+
+    // Non-owner user 2002 cannot paginate user 1002's menu
+    __mock.advanceTime(1);
+    await handleCallbackQuery(
+      {
+        id: 'cb_menu_other',
+        from: { id: 2002 },
+        data: 'menu:page:1:1002',
+        message: { chat: { id: -1002, type: 'group' }, message_id: 10 },
+      },
+      { update: { update_id: 557 } }
+    );
+    assert.equal(apiCalls.at(-1).method, 'answerCallbackQuery');
+    assert.match(apiCalls.at(-1).params.text, /Only the requester/);
+
+    __mock.advanceTime(1);
+    await handleCallbackQuery(
+      {
+        id: 'cb_menu_1',
+        from: { id: 1002 },
+        data: 'menu:page:1:1002',
+        message: { chat: { id: -1002, type: 'group' }, message_id: 10 },
+      },
+      { update: { update_id: 558 } }
+    );
+
+    const methods = apiCalls.slice(2).map((c) => c.method);
+    assert.deepEqual(methods, ['editMessageText', 'answerCallbackQuery']);
+    assert.match(apiCalls[2].params.text, /Page 2\/3/);
+  });
+
+  it('runs multi-step /feedback Dialog Session in sdk/kv and isolates group users', async () => {
+    await handleMessage(
+      { message_id: 1, chat: { id: -1001, type: 'group' }, from: { id: 77 }, text: '/feedback' },
+      { update: { update_id: 601 } }
+    );
+
+    // Another user running /cancel in the same group does NOT cancel user 77's session
+    __mock.advanceTime(1);
+    await handleMessage(
+      { message_id: 2, chat: { id: -1001, type: 'group' }, from: { id: 88 }, text: '/cancel' },
+      { update: { update_id: 6011 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /Nothing active/);
+
+    await handleCallbackQuery(
+      {
+        id: 'cb_fb_1',
+        from: { id: 77 },
+        data: 'fb:topic:bug',
+        message: { chat: { id: -1001, type: 'group' }, message_id: 11 },
+      },
+      { update: { update_id: 602 } }
+    );
+
+    __mock.advanceTime(1);
+    await handleMessage(
+      { message_id: 3, chat: { id: -1001, type: 'group' }, from: { id: 77 }, text: 'Button spinner stuck <test>' },
+      { update: { update_id: 603 } }
+    );
+
+    // Another user tries to confirm user 77's session -> rejected
+    __mock.advanceTime(1);
+    await handleCallbackQuery(
+      {
+        id: 'cb_fb_other',
+        from: { id: 88 },
+        data: 'fb:confirm',
+        message: { chat: { id: -1001, type: 'group' }, message_id: 12 },
+      },
+      { update: { update_id: 604 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /No active feedback session/);
+
+    // Original user confirms
+    __mock.advanceTime(1);
+    await handleCallbackQuery(
+      {
+        id: 'cb_fb_confirm',
+        from: { id: 77 },
+        data: 'fb:confirm',
+        message: { chat: { id: -1001, type: 'group' }, message_id: 12 },
+      },
+      { update: { update_id: 605 } }
+    );
+    assert.equal(apiCalls.at(-1).params.text, 'Submitted!');
+  });
+
+  it('gates /broadcast to admins and paginates non-blocked recipients via sendBroadcast', async () => {
+    await db.insert(users).values([
+      { id: 1, chatId: 1, role: 'admin', isBlocked: false },
+      { id: 2, chatId: 2, role: 'user', isBlocked: false },
+      { id: 3, chatId: 3, role: 'user', isBlocked: true },
+    ]).run();
+
+    // Non-admin rejected
+    await handleMessage(
+      { message_id: 1, chat: { id: 2, type: 'private' }, from: { id: 2 }, text: '/broadcast hi' },
+      { update: { update_id: 701 } }
+    );
+    assert.equal(apiCalls.at(-1).params.text, 'Admin access required.');
+    assert.equal(enqueuedTasks.length, 0);
+
+    // Admin allowed -> enqueues sendBroadcast
+    await handleMessage(
+      { message_id: 2, chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/broadcast Hello all!' },
+      { update: { update_id: 702 } }
+    );
+    assert.equal(enqueuedTasks[0].name, 'sendBroadcast');
+
+    const bcResult = await sendBroadcast(enqueuedTasks[0].input, { task: { name: 'sendBroadcast' } });
+    assert.equal(bcResult.enqueued, 2); // user 1 & 2, skipped blocked user 3
+    assert.equal(await db.$count(outbox), 2);
+  });
+});

@@ -1,0 +1,3 @@
+# Split KV Dialog Sessions and Lean Active Handlers
+
+Telegram Serverless spins up an update isolate for every non-empty file in `tgcloud/handlers/`, and v0.3.0 provides both `sdk/kv` and `sdk/db`. We decided to keep `tgcloud/handlers/` minimal (`message.js` and `callback_query.js`, with Stars and inline handlers as copy-ready examples) and store `Dialog Session` state in `sdk/kv` while keeping `BotUser`, `Outbox`, and idempotency records in `sdk/db`. This avoids waking unused isolates and lets developers evolve wizard steps without database migrations, while reserving SQLite for queryable relational state.

@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  // Background schedules (5-field UTC cron). Deployed only on full `npx tgcloud push`.
+  "schedules": {
+    "drain-outbox": {
+      "task": "drainOutbox",
+      "cron": "* * * * *"
+    }
+  }
+}
