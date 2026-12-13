@@ -1,83 +1,83 @@
 # Telegram Serverless Bot Starter Kit
 
-A source-owned, zero-build Telegram bot **Starter Kit** built natively for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`).
+[![CI](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Runtime: Telegram Serverless](https://img.shields.io/badge/Telegram%20Serverless-%40tgcloud%2Fcli%200.3.0-26A5E4?logo=telegram)](https://core.telegram.org/bots/serverless)
+[![Node.js: >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js)](package.json)
 
-- **Zero Runtime Dependencies**: Pure V8 ES Modules under `tgcloud/` — `@tgcloud/cli` is the only `devDependency`.
-- **Hybrid Fast-Path + Durable SQLite Outbox**: Interactive replies run inline when within `sdk/cache` Rate Gate quotas (`1/s` chat, `20/min` group, `25/s` global) and seamlessly fall back to SQLite `outbox` + `tasks/drainOutbox.js` (`* * * * *` UTC cron safety net) on throttling or `429 retry_after`.
-- **`sdk/kv` Dialog Sessions**: Schema-free multi-step wizards with automatic TTL expiration and `/cancel` safety.
-- **Lean Active Isolates**: Only `handlers/message.js` and `handlers/callback_query.js` are active by default; Telegram Stars (`pre_checkout_query.js`) and Inline Mode (`inline_query.js`) live in `examples/` until needed.
-- **Offline `node:test` Harness**: Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks` so every module runs and passes tests offline in CI.
+A production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`). Built on pure V8 ES Modules with **zero runtime dependencies**, **`sdk/kv` Dialog Sessions**, a **Hybrid Fast-Path + Durable SQLite Outbox** rate limiter, and an **offline `node:test` SDK mock harness**.
+
+> **Try it live on Telegram:** [@GramServerlessBot](https://t.me/GramServerlessBot)
 
 ---
 
-## Project Layout
+## Why This Starter Kit?
 
-```text
-├── tgcloud/
-│   ├── schema.js                  # SQLite tables: users, outbox, processed_updates
-│   ├── handlers/
-│   │   ├── message.js             # Thin entrypoint -> lib/registry.js
-│   │   └── callback_query.js      # Thin entrypoint -> lib/registry.js
-│   ├── tasks/
-│   │   ├── drainOutbox.js         # Priority Outbox Drainer (tasks.enqueue + cron)
-│   │   └── sendBroadcast.js       # Paginated admin broadcast fan-out
-│   └── lib/
-│       ├── config.js              # Static bot config & adminIds (no process.env)
-│       ├── registry.js            # Middleware pipeline + Feature Module wiring
-│       ├── users.js               # User upserts, admin checks, recipient paging
-│       ├── core/                  # compose, router, idempotency, fsm, errors
-│       ├── outbound/              # rateGate (sdk/cache), outbox (sdk/db), sender
-│       └── modules/               # startHelp, menu, feedbackWizard, broadcast
-├── examples/                      # Copy-ready pre_checkout_query.js & inline_query.js
-├── tests/                         # Offline node:test suite + in-memory sdk/* mocks
-├── docs/adr/                      # Architecture Decision Records (0001..0003)
-├── CONTEXT.md                     # Domain glossary
-└── tgcloud.jsonc                  # Cron schedule configuration
+- **Zero Servers, Zero Build Step:** Pure ES Modules inside `tgcloud/` — `@tgcloud/cli` is the only `devDependency`.
+- **Rate-Limit Safe Out of the Box:** Respects Telegram Bot API limits (`1/s` per chat, `20/min` per group, `~30/s` global, `429 retry_after`) without `setTimeout` or lost messages.
+- **Multi-Step Wizards Without Migrations:** Per-`(chatId, userId)` **Dialog Sessions** live in `sdk/kv` with automatic TTL expiration and `/cancel` safety.
+- **Lean Active Isolates:** Only `message.js` and `callback_query.js` run by default; **Telegram Stars (`XTR`)** and **Inline Mode** live in `examples/` until needed.
+- **Offline CI & Agent-Ready:** Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks`, plus [`AGENTS.md`](AGENTS.md) and [`docs/agent/INDEX.md`](docs/agent/INDEX.md) for AI coding assistants.
+
+---
+
+## Hybrid Fast-Path & Outbox Architecture
+
+```mermaid
+flowchart LR
+  U[Telegram Update] --> H[Lean Handler]
+  H --> P[Pipeline: Error -> Idempotency -> KV Session -> Router]
+  P -->|Urgent Ack| API[Bot API]
+  P -->|Reply| RG{sdk/cache Rate Gate}
+  RG -->|Within Quota| API
+  API -->|429 retry_after| OB[(SQLite Outbox)]
+  RG -->|Throttled| OB
+  OB --> DR[tasks/drainOutbox + * * * * * Cron]
+  DR --> API
 ```
 
 ---
 
-## Quick Start
+## Built-In Feature Modules
 
-1. **Install the CLI** (Node.js `>=18` required):
-   ```bash
-   npm install
-   ```
-2. **Configure Admin ID(s)**:
-   Add your numeric Telegram user ID to `adminIds` in `tgcloud/lib/config.js`.
-3. **Link your bot** (enable Serverless in `@BotFather` -> Bot -> Serverless -> CLI Access):
-   ```bash
-   npx tgcloud login
-   ```
-4. **Deploy code, schedules, and apply initial SQLite migration**:
-   ```bash
-   npx tgcloud push schema
-   npx tgcloud migrate --safe
-   npx tgcloud push
-   npx tgcloud webhook
-   npx tgcloud tasks
-   ```
+| Command / Action | Module | What It Demonstrates |
+| :--- | :--- | :--- |
+| `/start`, `/help` | [`startHelp.js`](tgcloud/lib/modules/startHelp.js) | User upsert (`sdk/db`), deep-link param, escaped HTML |
+| `/menu`, `menu:*` | [`menu.js`](tgcloud/lib/modules/menu.js) | 64-byte owner-bound callbacks, `editMessageText`, `ackCallback` |
+| `/feedback`, `/cancel` | [`feedbackWizard.js`](tgcloud/lib/modules/feedbackWizard.js) | `sdk/kv` `Dialog Session` wizard with TTL & group isolation |
+| `/remind <sec> <text>` | [`remind.js`](tgcloud/lib/modules/remind.js) + [`sendReminder.js`](tgcloud/tasks/sendReminder.js) | `sdk/tasks` delayed execution + `sdk/cache` anti-spam |
+| `/whoami` | [`whoami.js`](tgcloud/lib/modules/whoami.js) | Instant Telegram user/chat/forward-origin identity card |
+| `/broadcast <text>` | [`broadcast.js`](tgcloud/lib/modules/broadcast.js) + [`sendBroadcast.js`](tgcloud/tasks/sendBroadcast.js) | Admin RBAC, paginated `Outbox` fan-out, `403` auto-skip |
 
-> **Note:** `schedules` in `tgcloud.jsonc` are synced only by a full `npx tgcloud push` (without file arguments).
+To enable **Telegram Stars (`XTR`)** or **Inline Mode**, copy [`examples/pre_checkout_query.js`](examples/pre_checkout_query.js) or [`examples/inline_query.js`](examples/inline_query.js) into `tgcloud/handlers/` and run `npx tgcloud push`.
 
 ---
 
-## Included Feature Modules
+## 60-Second Quick Start
 
-| Command / Action | Module | Demonstrates |
-| :--- | :--- | :--- |
-| `/start`, `/help` | `modules/startHelp.js` | User upsert (`sdk/db`), deep-link param, escaped HTML |
-| `/menu`, `menu:*` | `modules/menu.js` | 64-byte callback payloads, `editMessageText`, `ackCallback` |
-| `/feedback`, `/cancel`, `fb:*` | `modules/feedbackWizard.js` | `sdk/kv` `Dialog Session` wizard with TTL & owner checks |
-| `/broadcast <text>` | `modules/broadcast.js` + `tasks/sendBroadcast.js` | Admin RBAC, paginated `Outbox` fan-out, `403` auto-skip |
+```bash
+# 1. Clone or click "Use this template" on GitHub
+git clone https://github.com/SentinelBotsLabs/telegram-serverless-bot.git
+cd telegram-serverless-bot
+npm install
 
-To enable **Telegram Stars** or **Inline Mode**, copy the matching recipe from `examples/` into `tgcloud/handlers/` and run `npx tgcloud push`.
+# 2. Add your numeric Telegram user ID to adminIds in tgcloud/lib/config.js
+# 3. Enable Serverless in @BotFather -> Your Bot -> Serverless -> CLI Access
+npx tgcloud login
+
+# 4. Push schema, apply SQLite migration, and deploy modules + cron schedules
+npx tgcloud push schema
+npx tgcloud migrate --safe
+npx tgcloud push
+npx tgcloud webhook
+npx tgcloud tasks
+```
 
 ---
 
 ## Testing & Verification
 
-### Offline (Zero Network / Zero Credentials)
+### Offline (Zero Network / Zero Tokens)
 
 ```bash
 npm run check   # Syntax check all JS files across tgcloud/, examples/, tests/
@@ -97,9 +97,24 @@ npx tgcloud run tasks/drainOutbox '{}'
 
 ---
 
-## Architecture Notes
+## AI Coding Assistants & Companion Skills
 
-- [CONTEXT.md](CONTEXT.md) — Canonical domain glossary
-- [ADR 0001](docs/adr/0001-source-owned-starter-kit.md) — Source-owned Starter Kit vs. installable framework
-- [ADR 0002](docs/adr/0002-hybrid-outbound-outbox.md) — Hybrid Fast-Path + Durable SQLite Outbox
-- [ADR 0003](docs/adr/0003-split-kv-sessions-and-lean-handlers.md) — Split KV Dialog Sessions and lean active handlers
+This repository includes a `tg-moderator`-style agent documentation structure ([`AGENTS.md`](AGENTS.md), [`docs/agent/INDEX.md`](docs/agent/INDEX.md), [`docs/code-map/CODE_MAP.md`](docs/code-map/CODE_MAP.md), [`docs/specs/DEVELOPER_TRAPS.md`](docs/specs/DEVELOPER_TRAPS.md)).
+
+Install the companion Telegram Serverless skills (`@tgcloud/cli@0.3.0`) for Claude Code, Cursor, Codex, or Antigravity:
+
+```bash
+npx skills add rijans/agent-skills --skill telegram-serverless-bot
+npx skills add rijans/agent-skills --skill use-telegram-serverless
+```
+
+---
+
+## Project Layout & Architecture Decisions
+
+- [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — V8 isolate rules & adding Feature Modules
+- [`docs/adr/0001-source-owned-starter-kit.md`](docs/adr/0001-source-owned-starter-kit.md) — Source-owned Starter Kit vs. installable framework
+- [`docs/adr/0002-hybrid-outbound-outbox.md`](docs/adr/0002-hybrid-outbound-outbox.md) — Hybrid Fast-Path + Durable SQLite Outbox
+- [`docs/adr/0003-split-kv-sessions-and-lean-handlers.md`](docs/adr/0003-split-kv-sessions-and-lean-handlers.md) — Split KV Dialog Sessions and lean active handlers
+- [`LICENSE`](LICENSE) — MIT

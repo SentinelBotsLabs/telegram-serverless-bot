@@ -34,6 +34,8 @@ function buildHelpText(firstName, deepLinkParam) {
     '/help — Show available commands',
     '/menu — Interactive 64-byte callback demo',
     '/feedback — Multi-step KV Dialog Session wizard',
+    '/remind &lt;sec&gt; &lt;text&gt; — Delayed background task demo',
+    '/whoami — Inspect your Telegram user &amp; chat IDs',
     '/cancel — Abort any active dialog',
     '/broadcast &lt;text&gt; — Admin Outbox broadcast'
   );

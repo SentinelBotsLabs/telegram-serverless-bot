@@ -6,6 +6,7 @@ import { outbox, users } from '../tgcloud/schema.js';
 import handleMessage from '../tgcloud/handlers/message.js';
 import handleCallbackQuery from '../tgcloud/handlers/callback_query.js';
 import sendBroadcast from '../tgcloud/tasks/sendBroadcast.js';
+import sendReminder from '../tgcloud/tasks/sendReminder.js';
 
 describe('Handlers, Feature Modules & Broadcast Task', () => {
   beforeEach((t) => {
@@ -176,5 +177,62 @@ describe('Handlers, Feature Modules & Broadcast Task', () => {
     const bcResult = await sendBroadcast(enqueuedTasks[0].input, { task: { name: 'sendBroadcast' } });
     assert.equal(bcResult.enqueued, 2); // user 1 & 2, skipped blocked user 3
     assert.equal(await db.$count(outbox), 2);
+  });
+
+  it('schedules /remind via sdk/tasks, enforces bounds & rate limit, and delivers via sendReminder', async () => {
+    await handleMessage(
+      { message_id: 1, chat: { id: 201, type: 'private' }, from: { id: 201 }, text: '/remind 2 too short' },
+      { update: { update_id: 801 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /Delay must be between/);
+    assert.equal(enqueuedTasks.length, 0);
+
+    __mock.advanceTime(1);
+    await handleMessage(
+      { message_id: 2, chat: { id: 201, type: 'private' }, from: { id: 201 }, text: '/remind 30 Check <logs>' },
+      { update: { update_id: 802 } }
+    );
+    assert.equal(enqueuedTasks.length, 1);
+    assert.equal(enqueuedTasks[0].name, 'sendReminder');
+    assert.equal(enqueuedTasks[0].options.delay, 30);
+    assert.match(apiCalls.at(-1).params.text, /Check &lt;logs&gt;/);
+
+    // 4th reminder within 60s hits per-user rate limit
+    for (let i = 0; i < 3; i++) {
+      __mock.advanceTime(1);
+      await handleMessage(
+        { message_id: 3 + i, chat: { id: 201, type: 'private' }, from: { id: 201 }, text: '/remind 10 ping' },
+        { update: { update_id: 803 + i } }
+      );
+    }
+    assert.match(apiCalls.at(-1).params.text, /Rate limit reached/);
+
+    // Task execution delivers HTML-escaped reminder
+    __mock.advanceTime(1);
+    const taskRes = await sendReminder(enqueuedTasks[0].input);
+    assert.deepEqual(taskRes, { delivered: true });
+    assert.match(apiCalls.at(-1).params.text, /Reminder:.*Check &lt;logs&gt;/s);
+  });
+
+  it('renders /whoami HTML-escaped identity card and reply forward origin', async () => {
+    await handleMessage(
+      {
+        message_id: 10,
+        chat: { id: -10055, type: 'supergroup' },
+        from: { id: 404, first_name: '<Neo>', username: 'neo_dev', language_code: 'en' },
+        text: '/whoami',
+        reply_to_message: {
+          from: { id: 505, first_name: 'Trinity' },
+          forward_origin: { type: 'channel', chat: { id: -10099 } },
+        },
+      },
+      { update: { update_id: 820 } }
+    );
+
+    const text = apiCalls.at(-1).params.text;
+    assert.match(text, /&lt;Neo&gt;/);
+    assert.match(text, /@neo_dev/);
+    assert.match(text, /Trinity/);
+    assert.match(text, /-10099/);
   });
 });

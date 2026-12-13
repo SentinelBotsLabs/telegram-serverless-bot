@@ -6,7 +6,9 @@ import { createRouter } from './core/router.js';
 import { registerBroadcast } from './modules/broadcast.js';
 import { registerFeedbackWizard } from './modules/feedbackWizard.js';
 import { registerMenu } from './modules/menu.js';
+import { registerRemind } from './modules/remind.js';
 import { registerStartHelp } from './modules/startHelp.js';
+import { registerWhoami } from './modules/whoami.js';
 import { ackCallback, send } from './outbound/sender.js';
 
 function buildRouter() {
@@ -25,6 +27,8 @@ function buildRouter() {
   registerStartHelp(router);
   registerMenu(router);
   registerFeedbackWizard(router);
+  registerRemind(router);
+  registerWhoami(router);
   registerBroadcast(router);
 
   router.fallback(async (ctx) => {

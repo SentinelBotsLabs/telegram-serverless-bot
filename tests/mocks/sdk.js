@@ -29,7 +29,7 @@ export const api = new Proxy(
   }
 );
 
-export const deployedTasks = new Set(['drainOutbox', 'sendBroadcast']);
+export const deployedTasks = new Set(['drainOutbox', 'sendBroadcast', 'sendReminder']);
 export const enqueuedTasks = [];
 let runEnqueueCount = 0;
 
@@ -108,6 +108,7 @@ export const __mock = {
     deployedTasks.clear();
     deployedTasks.add('drainOutbox');
     deployedTasks.add('sendBroadcast');
+    deployedTasks.add('sendReminder');
   },
 };
 
