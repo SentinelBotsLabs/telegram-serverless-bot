@@ -32,4 +32,4 @@ jobs:
             echo "::error::TGCLOUD_TOKEN secret is not configured in repository or environment secrets."
             exit 1
           fi
-          npx tgcloud push
+          npx tgcloud push --force
