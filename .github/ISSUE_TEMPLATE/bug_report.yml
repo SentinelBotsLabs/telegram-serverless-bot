@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a bug in the Starter Kit, offline mocks, or deployment setup
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For general usage questions, please use **GitHub Discussions** instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected vs. actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `npm test` or `npx tgcloud ...`
+        2. Send `/command` ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, `@tgcloud/cli` version, OS
+      placeholder: "Node.js 22.x, @tgcloud/cli 0.3.0, Linux"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verification
+      options:
+        - label: I ran `npm run check && npm test` locally
+        - label: I confirmed no secrets or `.tgcloud/` tokens are included in this report

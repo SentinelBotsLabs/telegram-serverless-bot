@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & Bot Showcases
+    url: https://github.com/SentinelBotsLabs/telegram-serverless-bot/discussions
+    about: Ask questions, share your bot built with this Starter Kit, or discuss ideas.
+  - name: Security Vulnerability
+    url: https://github.com/SentinelBotsLabs/telegram-serverless-bot/security/advisories
+    about: Report security issues privately instead of opening a public issue.

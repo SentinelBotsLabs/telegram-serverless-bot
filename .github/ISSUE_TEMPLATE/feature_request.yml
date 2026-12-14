@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new Feature Module, example, or Starter Kit improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the Telegram Serverless use case or developer pain point.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How should it work while staying zero-build and V8-isolate compliant?
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Starter Kit Fit
+      options:
+        - label: Works without external npm runtime dependencies inside `tgcloud/`
+        - label: Fits cleanly as a Feature Module (`tgcloud/lib/modules/`) or copy-ready `examples/` snippet

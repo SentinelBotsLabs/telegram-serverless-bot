@@ -4,9 +4,6 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
-### Added
-- Brand logo asset at `docs/assets/telegram-serverless-bot-logo.png` (transparent PNG) and left-aligned hero header in `README.md`.
-
 ## [0.1.0] — 2026-12-14
 
 ### Added
@@ -14,4 +11,4 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 - **Hybrid Fast-Path & Durable SQLite Outbox**: `sdk/cache` narrowest-first Rate Gate (`1/s` chat, `20/min` group, `25/s` global, `429` cooldown), urgent ack bypass (`ackCallback`, `ackPreCheckout`), SQLite `outbox` table, `tasks/drainOutbox.js` with CAS lock + `* * * * *` cron safety net.
 - **Feature Modules**: `/start` & `/help` (`startHelp.js`), owner-bound `/menu` (`menu.js`), `/feedback` KV wizard (`feedbackWizard.js`), `/remind` `sdk/tasks` delayed reminder (`remind.js` + `tasks/sendReminder.js`), `/whoami` identity card (`whoami.js`), and admin-gated `/broadcast` (`broadcast.js` + `tasks/sendBroadcast.js`).
 - **Examples, Offline Tests & CI**: Copy-ready `examples/pre_checkout_query.js` (Stars) and `examples/inline_query.js`, zero-dep `node:test` suite (19 tests) with in-memory `sdk/*` ESM mocks, and GitHub Actions CI (`Node 20` & `22`).
-- **Agent & Community Docs**: `AGENTS.md` (Step Zero anchor), `docs/agent/INDEX.md`, `docs/code-map/CODE_MAP.md`, `docs/specs/DEVELOPER_TRAPS.md`, `CONTEXT.md`, `docs/adr/0001..0003.md`, `CONTRIBUTING.md`, `LICENSE` (MIT), and SEO-friendly `README.md`.
+- **Branding, Agent Docs & OSS Governance**: Transparent logo (`docs/assets/telegram-serverless-bot-logo.png`), `AGENTS.md` Step Zero anchor, `docs/agent/INDEX.md`, `docs/code-map/CODE_MAP.md`, `docs/specs/DEVELOPER_TRAPS.md`, `CONTEXT.md`, `docs/adr/0001..0003.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, Issue/PR templates, `.github/workflows/release.yml`, `LICENSE` (MIT), and SEO-friendly `README.md`.

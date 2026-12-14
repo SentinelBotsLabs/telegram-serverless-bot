@@ -64,3 +64,14 @@ Exact inventory of runtime modules (`tgcloud/`), copy-ready recipes (`examples/`
 | `tests/mocks/register.js`, `sdk-loader.js` | ESM loader intercepting `'sdk'` and `'sdk/*'` |
 | `tests/mocks/sdk*.js` | In-memory `db`, `api`, `cache`, `kv`, `tasks`, error classes |
 | `tests/core.test.js`, `outbound.test.js`, `handlers.test.js` | Offline `node:test` suites |
+
+---
+
+## 6. CI, Governance & Releases
+
+| Path | Purpose |
+| :--- | :--- |
+| `.github/workflows/ci.yml` | Runs `npm run check` and `npm test` on Node 20 & 22 |
+| `.github/workflows/release.yml` | Publishes GitHub Releases from `v*.*.*` tags + `docs/CHANGELOG.md` |
+| `.github/ISSUE_TEMPLATE/*`, `PULL_REQUEST_TEMPLATE.md` | Structured issue forms, Discussions routing, and V8 PR checklist |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Contributor guide, private security reporting, and community standards |
