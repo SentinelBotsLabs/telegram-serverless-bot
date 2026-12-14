@@ -4,6 +4,9 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+### Documentation & Tooling
+- Updated `README.md` with `"Free"` and `"Starter Template"` SEO positioning, a 3-way comparison table, and an FAQ section; added `.github/dependabot.yml` and `.github/CODEOWNERS`.
+
 ## [0.3.0] — 2026-12-14
 
 ### Added

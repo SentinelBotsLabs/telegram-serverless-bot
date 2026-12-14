@@ -10,17 +10,28 @@
 [![Node.js: >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js)](package.json)
 [![Try Live: @GramServerlessBot](https://img.shields.io/badge/Try%20Live-%40GramServerlessBot-26A5E4?logo=telegram)](https://t.me/GramServerlessBot)
 
-Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`) — pure V8 ES Modules with `sdk/kv` Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline `node:test` mocks, ready to deploy in 60 seconds.
+Production-ready, **free**, zero-build **Telegram Bot & Mini App Starter Template** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`) — pure V8 ES Modules with `sdk/kv` Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline `node:test` mocks, ready to deploy in 60 seconds.
 
-[▶ **Try Live (`@GramServerlessBot`)**](https://t.me/GramServerlessBot) &nbsp;·&nbsp; [⚡ **Quick Start & Deployment**](#60-second-quick-start--deployment) &nbsp;·&nbsp; [🧱 **Built-In Modules**](#built-in-feature-modules) &nbsp;·&nbsp; [🤖 **AI Agent Docs**](#ai-coding-assistants--companion-skills)
+[▶ **Try Live (`@GramServerlessBot`)**](https://t.me/GramServerlessBot) &nbsp;·&nbsp; [⚡ **Quick Start & Deployment**](#60-second-quick-start--deployment) &nbsp;·&nbsp; [🧱 **Built-In Modules**](#built-in-feature-modules) &nbsp;·&nbsp; [❓ **FAQ**](#faq)
 
-### Why This Starter Kit?
+### Why This Starter Template?
 
-- **Zero Servers, Zero Build Step:** Pure ES Modules inside `tgcloud/` — `@tgcloud/cli` is the only `devDependency`.
+- **Free & Zero Servers:** Runs natively on Telegram's infrastructure with built-in SQLite, KV, cache, and tasks — no VPS, no containers, and `@tgcloud/cli` is the only `devDependency`.
 - **Rate-Limit Safe Out of the Box:** Respects Telegram Bot API limits (`1/s` per chat, `20/min` per group, `~30/s` global, `429 retry_after`) without `setTimeout` or lost messages.
 - **Multi-Step Wizards Without Migrations:** Per-`(chatId, userId)` **Dialog Sessions** live in `sdk/kv` with automatic TTL expiration and `/cancel` safety.
 - **Lean Active Isolates:** Only `message.js`, `callback_query.js`, and `pre_checkout_query.js` run by default; **Inline Mode** lives in `examples/` until needed.
 - **Offline CI & Agent-Ready:** Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks`, plus [`AGENTS.md`](AGENTS.md) and [`docs/agent/INDEX.md`](docs/agent/INDEX.md) for AI coding assistants.
+
+| Capability | Typical VPS Bot (`grammY` / `Telegraf`) | Basic `0.1.x` Serverless Template | This Starter Template (`0.3.0`) |
+| :--- | :--- | :--- | :--- |
+| **Hosting & Server Cost** | ❌ VPS / container billing | ✅ Free on Telegram Serverless | ✅ Free on Telegram Serverless |
+| **CLI & Runtime Layout** | ⚠️ Node.js + `node_modules` | ⚠️ Deprecated `0.1.x` root layout | ✅ Modern `@tgcloud/cli@0.3.0` (`tgcloud/`) |
+| **Rate Gate + SQLite Outbox (`429`)** | ⚠️ Extra Redis/queue setup | ❌ None | ✅ Built-in Hybrid Fast-Path + Cron Drainer |
+| **KV Dialog Sessions (`/feedback`)** | ⚠️ External store or memory | ❌ None | ✅ `sdk/kv` per-`(chatId, userId)` TTL |
+| **Background Tasks & Cron (`/remind`)** | ⚠️ External worker/BullMQ | ❌ None | ✅ `sdk/tasks` + `tgcloud.jsonc` UTC cron |
+| **Telegram Stars (`XTR` + 30d Sub)** | ⚠️ Manual integration | ❌ None | ✅ `/donate` + `pre_checkout_query` + DB |
+| **Mini App + Verified Endpoint** | ⚠️ Separate Express/FastAPI | ❌ None | ✅ `endpoints/getProfile.js` + `public/` |
+| **Offline `node:test` Mocks & CI** | ⚠️ Custom setup | ❌ None | ✅ `22` offline tests + GitHub Actions |
 
 ### Hybrid Fast-Path & Outbox Architecture
 
@@ -131,3 +142,26 @@ npx skills add rijans/agent-skills --skill use-telegram-serverless
 - [`docs/adr/0002-hybrid-outbound-outbox.md`](docs/adr/0002-hybrid-outbound-outbox.md) — Hybrid Fast-Path + Durable SQLite Outbox
 - [`docs/adr/0003-split-kv-sessions-and-lean-handlers.md`](docs/adr/0003-split-kv-sessions-and-lean-handlers.md) — Split KV Dialog Sessions and lean active handlers
 - [`LICENSE`](LICENSE) — MIT
+
+### FAQ
+
+<details>
+<summary><strong>Is Telegram Serverless free?</strong></summary>
+
+Yes — Telegram Serverless hosts your V8 JavaScript modules, built-in SQLite database, KV store, cache, tasks, and Mini App static site (`https://app&lt;id&gt;.tgcloud.ai/`) directly on Telegram's infrastructure with no VPS or external hosting bill. See the official [Telegram Serverless docs](https://core.telegram.org/bots/serverless) for current platform limits.
+
+</details>
+
+<details>
+<summary><strong>How is this different from older <code>@tgcloud/cli@0.1.x</code> templates or <code>grammY</code>?</strong></summary>
+
+Older `0.1.x` templates use the legacy root-level bare-import layout without `tgcloud/`, `sdk/kv`, `sdk/cache`, `sdk/tasks`, or `endpoints/`. This Starter Template targets `@tgcloud/cli@0.3.0` and adds rate-limit protection, KV wizards, Stars payments, Mini App endpoints, and offline `node:test` mocks. Migrating from `grammY`, `Telegraf`, or `python-telegram-bot`? See the [Migration Guide](docs/guides/migrating-from-grammy-telegraf.md).
+
+</details>
+
+<details>
+<summary><strong>Can I export my SQLite data?</strong></summary>
+
+Yes — use the built-in admin `/export [cursorId]` command in private chat for paginated JSON exports of users and Outbox counts.
+
+</details>
