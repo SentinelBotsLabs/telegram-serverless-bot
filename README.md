@@ -22,7 +22,7 @@ Production-ready, zero-build **Telegram Bot & Mini App Starter Template** — ho
 - **Lean Active Isolates:** Only `message.js`, `callback_query.js`, and `pre_checkout_query.js` run by default; **Inline Mode** lives in `examples/` until needed.
 - **Offline CI & Agent-Ready:** Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks`, plus [`AGENTS.md`](AGENTS.md) and [`docs/agent/INDEX.md`](docs/agent/INDEX.md) for AI coding assistants.
 
-| Capability | This Starter Template (`0.3.0`) | Other Basic Templates | Typical VPS Bot (`grammY` / `Telegraf`) |
+| Capability | Telegram-Serverless-Bot (`0.3.0`) | Other Basic Templates | Typical VPS Bot (`grammY` / `Telegraf`) |
 | :--- | :--- | :--- | :--- |
 | **Hosting & Server Cost** | ✅ Free on Telegram Serverless | ✅ Free on Telegram Serverless | ❌ VPS / container billing |
 | **CLI & Runtime Layout** | ✅ Modern `@tgcloud/cli@0.3.0` (`tgcloud/`) | ⚠️ Older `0.1.x` root layout | ⚠️ Node.js + `node_modules` |
@@ -32,6 +32,7 @@ Production-ready, zero-build **Telegram Bot & Mini App Starter Template** — ho
 | **Telegram Stars (`XTR` + 30d Sub)** | ✅ `/donate` + `pre_checkout_query` + DB | ❌ None | ⚠️ Manual integration |
 | **Mini App + Verified Endpoint** | ✅ `endpoints/getProfile.js` + `public/` | ❌ None | ⚠️ Separate Express/FastAPI |
 | **Offline `node:test` Mocks & CI** | ✅ `22` offline tests + GitHub Actions | ❌ None | ⚠️ Custom setup |
+| **Active Updates & Standards** | ✅ Continuously updated (`@tgcloud/cli` & Bot API) + Dependabot | ⚠️ Often frozen on `0.1.x` | ⚠️ Self-maintained |
 
 ### Hybrid Fast-Path & Outbox Architecture
 
