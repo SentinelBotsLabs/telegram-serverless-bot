@@ -1,6 +1,8 @@
-<img src="docs/assets/telegram-serverless-bot-logo.png" align="left" width="120" alt="Telegram Serverless Bot Starter Kit (@GramServerlessBot) logo" />
+<img src="docs/assets/telegram-serverless-bot-logo.png" align="left" width="105" alt="Telegram Serverless Bot Starter Kit (@GramServerlessBot) logo" />
 
 # Telegram Serverless Bot Starter Kit
+
+<br clear="left" />
 
 [![CI](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -8,13 +10,11 @@
 [![Node.js: >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js)](package.json)
 [![Try Live: @GramServerlessBot](https://img.shields.io/badge/Try%20Live-%40GramServerlessBot-26A5E4?logo=telegram)](https://t.me/GramServerlessBot)
 
-Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`) — pure V8 ES Modules, `sdk/kv` Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline `node:test` mocks.
+Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`) — pure V8 ES Modules with `sdk/kv` Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline `node:test` mocks, ready to deploy in 60 seconds.
 
-<br clear="left" />
+[▶ **Try Live (`@GramServerlessBot`)**](https://t.me/GramServerlessBot) &nbsp;·&nbsp; [⚡ **Quick Start & Deployment**](#60-second-quick-start--deployment) &nbsp;·&nbsp; [🧱 **Built-In Modules**](#built-in-feature-modules) &nbsp;·&nbsp; [🤖 **AI Agent Docs**](#ai-coding-assistants--companion-skills)
 
----
-
-## Why This Starter Kit?
+### Why This Starter Kit?
 
 - **Zero Servers, Zero Build Step:** Pure ES Modules inside `tgcloud/` — `@tgcloud/cli` is the only `devDependency`.
 - **Rate-Limit Safe Out of the Box:** Respects Telegram Bot API limits (`1/s` per chat, `20/min` per group, `~30/s` global, `429 retry_after`) without `setTimeout` or lost messages.
@@ -22,9 +22,7 @@ Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Server
 - **Lean Active Isolates:** Only `message.js` and `callback_query.js` run by default; **Telegram Stars (`XTR`)** and **Inline Mode** live in `examples/` until needed.
 - **Offline CI & Agent-Ready:** Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks`, plus [`AGENTS.md`](AGENTS.md) and [`docs/agent/INDEX.md`](docs/agent/INDEX.md) for AI coding assistants.
 
----
-
-## Hybrid Fast-Path & Outbox Architecture
+### Hybrid Fast-Path & Outbox Architecture
 
 ```mermaid
 flowchart LR
@@ -39,9 +37,7 @@ flowchart LR
   DR --> API
 ```
 
----
-
-## Built-In Feature Modules
+### Built-In Feature Modules
 
 | Command / Action | Module | What It Demonstrates |
 | :--- | :--- | :--- |
@@ -54,9 +50,7 @@ flowchart LR
 
 To enable **Telegram Stars (`XTR`)** or **Inline Mode**, copy [`examples/pre_checkout_query.js`](examples/pre_checkout_query.js) or [`examples/inline_query.js`](examples/inline_query.js) into `tgcloud/handlers/` and run `npx tgcloud push`.
 
----
-
-## 60-Second Quick Start
+### 60-Second Quick Start & Deployment
 
 **Prerequisites:** `Node.js >= 20` and a Telegram bot created via [`@BotFather`](https://t.me/BotFather) (`/newbot`).
 
@@ -78,8 +72,8 @@ npx tgcloud webhook
 npx tgcloud tasks
 ```
 
-**Optional — Enable `/` Command Autocomplete in Telegram:**
-In `@BotFather` -> `/setcommands` -> select your bot -> paste:
+<details>
+<summary><strong>Optional:</strong> Enable <code>/</code> command autocomplete in <code>@BotFather</code> (<code>/setcommands</code>)</summary>
 
 ```text
 start - Welcome & quick actions
@@ -91,18 +85,17 @@ whoami - Inspect your Telegram IDs
 cancel - Cancel active dialog
 ```
 
----
+</details>
 
-## Testing & Verification
-
-### Offline (Zero Network / Zero Tokens)
+### Testing & Verification
 
 ```bash
 npm run check   # Syntax check all JS files across tgcloud/, examples/, tests/
 npm test        # Run offline node:test suite with in-memory sdk/* mocks
 ```
 
-### Remote Sandbox (`tgcloud run`)
+<details>
+<summary><strong>Remote Sandbox (<code>tgcloud run</code>):</strong> Test handlers and tasks against live bot state</summary>
 
 > Warning: `npx tgcloud run` executes against your bot's **live** database, KV, cache, task queue, and Bot API.
 
@@ -113,9 +106,9 @@ npx tgcloud run handlers/message '{ chat: { id: 12345, type: "private" }, from: 
 npx tgcloud run tasks/drainOutbox '{}'
 ```
 
----
+</details>
 
-## AI Coding Assistants & Companion Skills
+### AI Coding Assistants & Companion Skills
 
 This repository includes a `tg-moderator`-style agent documentation structure ([`AGENTS.md`](AGENTS.md), [`docs/agent/INDEX.md`](docs/agent/INDEX.md), [`docs/code-map/CODE_MAP.md`](docs/code-map/CODE_MAP.md), [`docs/specs/DEVELOPER_TRAPS.md`](docs/specs/DEVELOPER_TRAPS.md)).
 
@@ -126,9 +119,7 @@ npx skills add rijans/agent-skills --skill telegram-serverless-bot
 npx skills add rijans/agent-skills --skill use-telegram-serverless
 ```
 
----
-
-## Project Layout & Architecture Decisions
+### Project Layout & Architecture Decisions
 
 - [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — V8 isolate rules & adding Feature Modules
