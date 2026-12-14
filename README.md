@@ -1,20 +1,16 @@
-<div align="center">
-  <img src="docs/assets/telegram-serverless-bot-logo.jpg" width="120" alt="Telegram Serverless Bot Starter Kit (@GramServerlessBot) logo" />
+<img src="docs/assets/telegram-serverless-bot-logo.png" align="left" width="120" alt="Telegram Serverless Bot Starter Kit (@GramServerlessBot) logo" />
 
-  <h1>Telegram Serverless Bot Starter Kit</h1>
+# Telegram Serverless Bot Starter Kit
 
-  <p>
-    <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml"><img src="https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
-    <a href="https://core.telegram.org/bots/serverless"><img src="https://img.shields.io/badge/Telegram%20Serverless-%40tgcloud%2Fcli%200.3.0-26A5E4?logo=telegram" alt="Telegram Serverless @tgcloud/cli 0.3.0" /></a>
-    <a href="package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js" alt="Node.js >=20" /></a>
-    <a href="https://t.me/GramServerlessBot"><img src="https://img.shields.io/badge/Try%20Live-%40GramServerlessBot-26A5E4?logo=telegram" alt="Try @GramServerlessBot live on Telegram" /></a>
-  </p>
+[![CI](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/SentinelBotsLabs/telegram-serverless-bot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Runtime: Telegram Serverless](https://img.shields.io/badge/Telegram%20Serverless-%40tgcloud%2Fcli%200.3.0-26A5E4?logo=telegram)](https://core.telegram.org/bots/serverless)
+[![Node.js: >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js)](package.json)
+[![Try Live: @GramServerlessBot](https://img.shields.io/badge/Try%20Live-%40GramServerlessBot-26A5E4?logo=telegram)](https://t.me/GramServerlessBot)
 
-  <p>
-    Production-ready, zero-build <strong>Telegram Bot Starter Kit</strong> for <a href="https://core.telegram.org/bots/serverless"><strong>Telegram Serverless</strong></a> (<code>@tgcloud/cli@0.3.0</code>) — pure V8 ES Modules, <code>sdk/kv</code> Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline <code>node:test</code> mocks.
-  </p>
-</div>
+Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Serverless](https://core.telegram.org/bots/serverless)** (`@tgcloud/cli@0.3.0`) — pure V8 ES Modules, `sdk/kv` Dialog Sessions, Hybrid Fast-Path + Durable SQLite Outbox, and offline `node:test` mocks.
+
+<br clear="left" />
 
 ---
 

@@ -5,7 +5,7 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 ## [Unreleased]
 
 ### Added
-- Brand logo asset at `docs/assets/telegram-serverless-bot-logo.jpg` and centered `python-telegram-bot`-style hero header in `README.md`.
+- Brand logo asset at `docs/assets/telegram-serverless-bot-logo.png` (transparent PNG) and left-aligned hero header in `README.md`.
 
 ## [0.1.0] — 2026-12-14
 
