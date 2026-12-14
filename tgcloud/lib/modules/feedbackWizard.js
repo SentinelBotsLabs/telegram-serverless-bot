@@ -165,6 +165,9 @@ export function registerFeedbackWizard(router) {
             chat_id: chatId,
             message_id: messageId,
             text: 'Feedback wizard cancelled.',
+            reply_markup: {
+              inline_keyboard: [[{ text: '🏠 Home', callback_data: encodeCallback('home', 'open', userId) }]],
+            },
           });
         }
         toast = 'Cancelled';
@@ -205,6 +208,9 @@ export function registerFeedbackWizard(router) {
             message_id: messageId,
             text: `✅ <b>Feedback received!</b>\n\nTopic: ${escapeHtml(topic)}`,
             parse_mode: 'HTML',
+            reply_markup: {
+              inline_keyboard: [[{ text: '🏠 Home', callback_data: encodeCallback('home', 'open', userId) }]],
+            },
           });
         }
 

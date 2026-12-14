@@ -4,6 +4,10 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+### Fixed & Improved
+- Added unified in-place `home:open` navigation across `/start`, `/menu` (including `Reopen Menu` + `Home` on close), `/donate` (`Home` + `Close`), `/whoami`, and `/feedback` end states.
+- Reformatted `/whoami` into separate tap-to-copy rows (`User ID`, `Name`, `Username`, `Language`, `Chat Type`, and `Chat ID` when distinct).
+
 ### Documentation & Tooling
 - Updated `README.md` with comparison table, FAQ section, and free Telegram Serverless hosting notes; added `.github/dependabot.yml` and `.github/CODEOWNERS`.
 

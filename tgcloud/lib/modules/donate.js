@@ -24,6 +24,10 @@ function buildDonateMarkup(ownerId) {
           callback_data: encodeCallback('donate', 'sub', RECURRING_AMOUNT_XTR, owner),
         },
       ],
+      [
+        { text: '🏠 Home', callback_data: encodeCallback('home', 'open', owner) },
+        { text: '✖️ Close', callback_data: encodeCallback('donate', 'close', owner) },
+      ],
     ],
   };
 }
@@ -123,7 +127,7 @@ export function registerDonate(router) {
     }
 
     const { action, args } = ctx.callback;
-    const ownerArg = action === 'open' ? args[0] : args[1];
+    const ownerArg = action === 'open' || action === 'close' ? args[0] : args[1];
     const ownerId = /^\d+$/.test(ownerArg ?? '') ? Number.parseInt(ownerArg, 10) : NaN;
     if (!Number.isSafeInteger(ownerId) || userId !== ownerId) {
       await ackCallback(query.id, { text: 'Open your own /donate menu.', show_alert: true });
@@ -133,12 +137,45 @@ export function registerDonate(router) {
     await ackCallback(query.id);
 
     if (action === 'open') {
-      await send('sendMessage', {
-        chat_id: chatId,
-        text: await buildDonateText(userId),
-        parse_mode: 'HTML',
-        reply_markup: buildDonateMarkup(userId),
-      });
+      const messageId = query.message?.message_id;
+      const text = await buildDonateText(userId);
+      const reply_markup = buildDonateMarkup(userId);
+      if (Number.isSafeInteger(messageId)) {
+        await send('editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          text,
+          parse_mode: 'HTML',
+          reply_markup,
+        });
+      } else {
+        await send('sendMessage', {
+          chat_id: chatId,
+          text,
+          parse_mode: 'HTML',
+          reply_markup,
+        });
+      }
+      return;
+    }
+
+    if (action === 'close') {
+      const messageId = query.message?.message_id;
+      if (Number.isSafeInteger(messageId)) {
+        await send('editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          text: 'Donation menu closed.',
+          reply_markup: {
+            inline_keyboard: [
+              [
+                { text: '🔄 Reopen Donate', callback_data: encodeCallback('donate', 'open', ownerId) },
+                { text: '🏠 Home', callback_data: encodeCallback('home', 'open', ownerId) },
+              ],
+            ],
+          },
+        });
+      }
       return;
     }
 

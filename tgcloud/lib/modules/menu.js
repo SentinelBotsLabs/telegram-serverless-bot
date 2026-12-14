@@ -19,7 +19,10 @@ function buildMenuKeyboard(pageIndex, ownerId) {
         { text: `${pageIndex + 1}/${PAGES.length}`, callback_data: encodeCallback('menu', 'ping', owner) },
         { text: 'Next ➡️', callback_data: encodeCallback('menu', 'page', next, owner) },
       ],
-      [{ text: '✖️ Close', callback_data: encodeCallback('menu', 'close', owner) }],
+      [
+        { text: '🏠 Home', callback_data: encodeCallback('home', 'open', owner) },
+        { text: '✖️ Close', callback_data: encodeCallback('menu', 'close', owner) },
+      ],
     ],
   };
 }
@@ -75,7 +78,15 @@ export function registerMenu(router) {
           {
             chat_id: chatId,
             message_id: messageId,
-            text: 'Menu closed. Send /menu anytime to reopen.',
+            text: 'Menu closed.',
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  { text: '🔄 Reopen Menu', callback_data: encodeCallback('menu', 'open', ownerId) },
+                  { text: '🏠 Home', callback_data: encodeCallback('home', 'open', ownerId) },
+                ],
+              ],
+            },
           },
           { priority: 1 }
         );

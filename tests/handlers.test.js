@@ -231,11 +231,26 @@ describe('Handlers, Feature Modules & Broadcast Task', () => {
       { update: { update_id: 820 } }
     );
 
-    const text = apiCalls.at(-1).params.text;
-    assert.match(text, /&lt;Neo&gt;/);
-    assert.match(text, /@neo_dev/);
+    const whoamiCall = apiCalls.at(-1);
+    const text = whoamiCall.params.text;
+    assert.match(text, /<b>User ID:<\/b> <code>404<\/code>/);
+    assert.match(text, /<b>Name:<\/b> &lt;Neo&gt;/);
+    assert.match(text, /<b>Username:<\/b> @neo_dev/);
+    assert.match(text, /<b>Language:<\/b> <code>en<\/code>/);
+    assert.match(text, /<b>Chat Type:<\/b> <code>supergroup<\/code>/);
+    assert.match(text, /<b>Chat ID:<\/b> <code>-10055<\/code>/);
     assert.match(text, /Trinity/);
     assert.match(text, /-10099/);
+    assert.equal(whoamiCall.params.reply_markup.inline_keyboard[0][0].callback_data, 'home:open:404');
+
+    __mock.advanceTime(2);
+    await handleCallbackQuery(
+      { id: 'cb-home', from: { id: 404, first_name: 'Neo' }, message: { message_id: 11, chat: { id: -10055, type: 'supergroup' } }, data: 'home:open:404' },
+      { update: { update_id: 821 } }
+    );
+    const homeEdit = apiCalls.find((c) => c.method === 'editMessageText');
+    assert.match(homeEdit.params.text, /Hello, Neo!/);
+    assert.equal(homeEdit.params.reply_markup.inline_keyboard[1][0].callback_data, 'whoami:open:404');
   });
 
   it('gates /export to admins and returns paginated JSON export', async () => {
@@ -382,5 +397,16 @@ describe('Handlers, Feature Modules & Broadcast Task', () => {
     );
     assert.match(apiCalls.at(-1).params.text, /chg_123/);
     assert.equal(await db.$count(donations, eq(donations.chargeId, 'chg_123')), 1);
+
+    __mock.advanceTime(2);
+    await handleCallbackQuery(
+      { id: 'cb-dclose', from: { id: 50 }, message: { message_id: 99, chat: { id: 50, type: 'private' } }, data: 'donate:close:50' },
+      { update: { update_id: 954 } }
+    );
+    const closeEdit = apiCalls.at(-1);
+    assert.equal(closeEdit.method, 'editMessageText');
+    assert.match(closeEdit.params.text, /Donation menu closed/);
+    assert.equal(closeEdit.params.reply_markup.inline_keyboard[0][0].callback_data, 'donate:open:50');
+    assert.equal(closeEdit.params.reply_markup.inline_keyboard[0][1].callback_data, 'home:open:50');
   });
 });
