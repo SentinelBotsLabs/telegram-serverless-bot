@@ -4,6 +4,9 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+### Documentation
+- Added Traps `#13`–`#15` (stateless CI `--force`, `escapeHtml()` 6× JSON expansion, Mini App `initData` guard) to `docs/specs/DEVELOPER_TRAPS.md` and linked it in `CONTRIBUTING.md`.
+
 ## [0.2.0] — 2026-12-14
 
 ### Added

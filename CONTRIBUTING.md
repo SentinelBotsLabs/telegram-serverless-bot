@@ -14,7 +14,7 @@ Thank you for contributing to this Starter Kit!
    npm run check
    npm test
    ```
-4. Read [`AGENTS.md`](AGENTS.md) and [`CONTEXT.md`](CONTEXT.md) for the domain glossary and V8 isolate constraints.
+4. Read [`AGENTS.md`](AGENTS.md), [`CONTEXT.md`](CONTEXT.md), and [`docs/specs/DEVELOPER_TRAPS.md`](docs/specs/DEVELOPER_TRAPS.md) for the domain glossary, V8 isolate constraints, and known platform traps.
 
 ## Runtime Rules (`tgcloud/`)
 

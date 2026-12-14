@@ -36,3 +36,13 @@ Known Telegram Serverless (`@tgcloud/cli@0.3.0`) and Starter Kit pitfalls.
     If `claimUpdate` inserts `update_id` before `next()` and `next()` throws, Telegram's retry is skipped unless `releaseUpdate(updateId)` runs on error.
 12. **Trap #12 — `tgcloud run` Executes Against Live Cloud State:**
     `npx tgcloud run` runs local code against the live DB, KV, cache, task queue, and Bot API. Always run `npm run check` and `npm test` (offline mocks) first.
+
+13. **Trap #13 — Stateless CI Runners Require `tgcloud push --force`:**
+    `.tgcloud/` is gitignored, so fresh CI runners have no local sync state and `npx tgcloud push` aborts with *"this project has never synced with it"*. Pass `--force` in automated workflows (see [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)).
+
+## Mini Apps, Endpoints & Formatting Traps
+
+14. **Trap #14 — `escapeHtml()` Expands JSON up to 6× (4096-Char Limit):**
+    Checking Telegram's 4096-char `sendMessage` limit *before* `escapeHtml()` breaks on JSON (`"` -> `&quot;`). Always measure/fit against the escaped length (`fitEscapedJson()` in [`tgcloud/lib/modules/exportData.js`](../../tgcloud/lib/modules/exportData.js)) so entities are never split.
+15. **Trap #15 — Mini App `Serverless.call` Without `initData` & Same-Origin Host:**
+    `Telegram.WebApp.Serverless.call` is defined even in desktop browsers outside Telegram and throws synchronously if `initData` is empty. Guard `wa.initData` + `try/catch`, and host the Mini App via `"static"` (`app<id>.tgcloud.ai`) since `Serverless.call` posts to `/api/<name>` on the same origin.
