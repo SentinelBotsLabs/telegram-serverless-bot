@@ -134,6 +134,19 @@ npx skills add rijans/agent-skills --skill telegram-serverless-bot
 npx skills add rijans/agent-skills --skill use-telegram-serverless
 ```
 
+<details>
+<summary><strong>Copy-Paste Onboarding Prompt</strong> — start building with your AI coding agent after cloning</summary>
+
+```text
+Read AGENTS.md, CONTEXT.md, docs/agent/INDEX.md, docs/code-map/CODE_MAP.md, and docs/specs/DEVELOPER_TRAPS.md first.
+
+Confirm you understand the @tgcloud/cli@0.3.0 V8 isolate constraints (zero npm/Node builtins in tgcloud/, relative .js imports only, flat handlers/endpoints/tasks directories, no SQLite foreign keys, Rate Gate + SQLite Outbox via lib/outbound/sender.js, and per-(chatId, userId) KV Dialog Sessions).
+
+Run `npm run check && npm test` to verify the offline test baseline, then ask me what bot feature, command, or Mini App endpoint I want to build next.
+```
+
+</details>
+
 ### Project Layout & Architecture Decisions
 
 - [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary
@@ -157,6 +170,27 @@ Yes — Telegram Serverless hosts your V8 JavaScript modules, built-in SQLite da
 <summary><strong>How is this different from older <code>@tgcloud/cli@0.1.x</code> templates or <code>grammY</code>?</strong></summary>
 
 Older `0.1.x` templates use the legacy root-level bare-import layout without `tgcloud/`, `sdk/kv`, `sdk/cache`, `sdk/tasks`, or `endpoints/`. This Starter Template targets `@tgcloud/cli@0.3.0` and adds rate-limit protection, KV wizards, Stars payments, Mini App endpoints, and offline `node:test` mocks. Migrating from `grammY`, `Telegraf`, or `python-telegram-bot`? See the [Migration Guide](docs/guides/migrating-from-grammy-telegraf.md).
+
+</details>
+
+<details>
+<summary><strong>Why are npm packages and Node.js builtins blocked inside <code>tgcloud/</code>?</strong></summary>
+
+Telegram Serverless executes `tgcloud/` modules inside lightweight V8 JavaScript isolates (<5ms cold starts), not a Node.js server. Use the built-in `sdk` (`db`, `api`, `fetch`), `sdk/kv`, `sdk/cache`, and `sdk/tasks` bindings with relative `.js` imports instead. `@tgcloud/cli` lives in `devDependencies` for local deploys only.
+
+</details>
+
+<details>
+<summary><strong>How do I test changes without touching my live bot or spending Stars?</strong></summary>
+
+Run `npm run check && npm test`. All 22 unit and integration tests run offline against in-memory mocks (`tests/mocks/sdk*.js`) for `sdk/db`, `sdk/api`, `sdk/kv`, `sdk/cache`, and `sdk/tasks` — zero network calls or tokens required. Only use `npx tgcloud run` when intentionally testing against live cloud state.
+
+</details>
+
+<details>
+<summary><strong>How do I enable Inline Mode or remove demo commands I do not need?</strong></summary>
+
+To enable Inline Mode, copy `examples/inline_query.js` into `tgcloud/handlers/` and run `npx tgcloud push && npx tgcloud webhook sync`. To remove any built-in demo (`/donate`, `/remind`, `/feedback`), delete its registration call in `tgcloud/lib/registry.js` (and `tgcloud/handlers/pre_checkout_query.js` if you do not accept Stars payments).
 
 </details>
 
