@@ -52,6 +52,9 @@ Exact inventory of runtime modules (`tgcloud/`), copy-ready recipes (`examples/`
 | `tgcloud/lib/modules/remind.js` | `/remind <sec> <text>` (rate-limited 3/min) | `registerRemind` |
 | `tgcloud/lib/modules/whoami.js` | `/whoami` (HTML ID + forward card) | `registerWhoami` |
 | `tgcloud/lib/modules/broadcast.js` | `/broadcast <text>` (admin-gated) | `registerBroadcast` |
+| `tgcloud/lib/modules/exportData.js` | `/export [cursorId]` (admin JSON dump) | `registerExport` |
+| `tgcloud/endpoints/getProfile.js` | Mini App `POST /api/getProfile` (`initData` verified) | default export |
+| `public/index.html` | Zero-build Mini App frontend (`Telegram.WebApp.Serverless.call`) | — |
 
 ---
 

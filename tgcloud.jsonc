@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  // Static Mini App build folder served at https://app<id>.tgcloud.ai/
+  "static": "public",
   // Background schedules (5-field UTC cron). Deployed only on full `npx tgcloud push`.
   "schedules": {
     "drain-outbox": {

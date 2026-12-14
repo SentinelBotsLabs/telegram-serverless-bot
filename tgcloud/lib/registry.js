@@ -4,6 +4,7 @@ import { clearSession, getSession } from './core/fsm.js';
 import { claimUpdate, releaseUpdate } from './core/idempotency.js';
 import { createRouter } from './core/router.js';
 import { registerBroadcast } from './modules/broadcast.js';
+import { registerExport } from './modules/exportData.js';
 import { registerFeedbackWizard } from './modules/feedbackWizard.js';
 import { registerMenu } from './modules/menu.js';
 import { registerRemind } from './modules/remind.js';
@@ -30,6 +31,7 @@ function buildRouter() {
   registerRemind(router);
   registerWhoami(router);
   registerBroadcast(router);
+  registerExport(router);
 
   router.fallback(async (ctx) => {
     if (ctx.type === 'callback_query' && ctx.query?.id) {

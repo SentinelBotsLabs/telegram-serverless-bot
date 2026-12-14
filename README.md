@@ -47,6 +47,8 @@ flowchart LR
 | `/remind <sec> <text>` | [`remind.js`](tgcloud/lib/modules/remind.js) + [`sendReminder.js`](tgcloud/tasks/sendReminder.js) | `sdk/tasks` delayed execution + `sdk/cache` anti-spam |
 | `/whoami` | [`whoami.js`](tgcloud/lib/modules/whoami.js) | Instant Telegram user/chat/forward-origin identity card |
 | `/broadcast <text>` | [`broadcast.js`](tgcloud/lib/modules/broadcast.js) + [`sendBroadcast.js`](tgcloud/tasks/sendBroadcast.js) | Admin RBAC, paginated `Outbox` fan-out, `403` auto-skip |
+| `/export [cursor]` | [`exportData.js`](tgcloud/lib/modules/exportData.js) | Admin-only paginated JSON data portability dump |
+| Mini App (`getProfile`) | [`getProfile.js`](tgcloud/endpoints/getProfile.js) + [`public/index.html`](public/index.html) | Verified `initData` endpoint via `Telegram.WebApp.Serverless.call` |
 
 To enable **Telegram Stars (`XTR`)** or **Inline Mode**, copy [`examples/pre_checkout_query.js`](examples/pre_checkout_query.js) or [`examples/inline_query.js`](examples/inline_query.js) into `tgcloud/handlers/` and run `npx tgcloud push`.
 
@@ -123,6 +125,7 @@ npx skills add rijans/agent-skills --skill use-telegram-serverless
 
 - [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — V8 isolate rules & adding Feature Modules
+- [`docs/guides/migrating-from-grammy-telegraf.md`](docs/guides/migrating-from-grammy-telegraf.md) — Porting from `grammY`, `Telegraf`, or `python-telegram-bot`
 - [`docs/adr/0001-source-owned-starter-kit.md`](docs/adr/0001-source-owned-starter-kit.md) — Source-owned Starter Kit vs. installable framework
 - [`docs/adr/0002-hybrid-outbound-outbox.md`](docs/adr/0002-hybrid-outbound-outbox.md) — Hybrid Fast-Path + Durable SQLite Outbox
 - [`docs/adr/0003-split-kv-sessions-and-lean-handlers.md`](docs/adr/0003-split-kv-sessions-and-lean-handlers.md) — Split KV Dialog Sessions and lean active handlers

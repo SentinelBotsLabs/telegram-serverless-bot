@@ -1,8 +1,9 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { __mock, apiCalls, db, enqueuedTasks } from 'sdk';
+import { __mock, apiCalls, db, EndpointError, enqueuedTasks } from 'sdk';
 import { eq } from 'sdk/db';
 import { outbox, users } from '../tgcloud/schema.js';
+import getProfile from '../tgcloud/endpoints/getProfile.js';
 import handleMessage from '../tgcloud/handlers/message.js';
 import handleCallbackQuery from '../tgcloud/handlers/callback_query.js';
 import sendBroadcast from '../tgcloud/tasks/sendBroadcast.js';
@@ -234,5 +235,76 @@ describe('Handlers, Feature Modules & Broadcast Task', () => {
     assert.match(text, /@neo_dev/);
     assert.match(text, /Trinity/);
     assert.match(text, /-10099/);
+  });
+
+  it('gates /export to admins and returns paginated JSON export', async () => {
+    await db
+      .insert(users)
+      .values([
+        { id: 1, chatId: 1, firstName: 'Admin', role: 'admin', isBlocked: false, createdAt: 100, updatedAt: 100 },
+        { id: 2, chatId: 2, firstName: 'Bob', role: 'user', isBlocked: false, createdAt: 101, updatedAt: 101 },
+      ])
+      .run();
+
+    await handleMessage(
+      { message_id: 1, chat: { id: -100, type: 'supergroup' }, from: { id: 1 }, text: '/export' },
+      { update: { update_id: 900 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /only works in a private chat/);
+
+    await handleMessage(
+      { message_id: 1, chat: { id: 2, type: 'private' }, from: { id: 2 }, text: '/export' },
+      { update: { update_id: 901 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /Admin access required/);
+
+    await handleMessage(
+      { message_id: 2, chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/export' },
+      { update: { update_id: 902 } }
+    );
+    const exportText = apiCalls.at(-1).params.text;
+    assert.ok(exportText.length <= 4096);
+    assert.match(exportText, /Data Export/);
+    assert.match(exportText, /&quot;users&quot;: 2/);
+    assert.match(exportText, /&quot;firstName&quot;: &quot;Bob&quot;/);
+
+    __mock.advanceTime(2);
+    await handleMessage(
+      { message_id: 3, chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/export 1' },
+      { update: { update_id: 903 } }
+    );
+    const pagedText = apiCalls.at(-1).params.text;
+    assert.doesNotMatch(pagedText, /&quot;firstName&quot;: &quot;Admin&quot;/);
+    assert.match(pagedText, /&quot;firstName&quot;: &quot;Bob&quot;/);
+
+    __mock.advanceTime(2);
+    await handleMessage(
+      { message_id: 4, chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/export abc' },
+      { update: { update_id: 904 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /Usage: \/export/);
+  });
+
+  it('serves Mini App getProfile endpoint and rejects missing initData', async () => {
+    await assert.rejects(
+      () => getProfile({}, {}),
+      (err) => err instanceof EndpointError && err.parameters?.code === 'UNAUTHORIZED'
+    );
+
+    const unregistered = await getProfile({}, { initData: { user: { id: 88, first_name: 'New' } } });
+    assert.equal(unregistered.id, 88);
+    assert.equal(unregistered.registered, false);
+    assert.equal(unregistered.role, 'user');
+
+    await db
+      .insert(users)
+      .values({ id: 77, chatId: 77, firstName: 'Neo', username: 'neo', role: 'user', isBlocked: false, createdAt: 500, updatedAt: 500 })
+      .run();
+
+    const profile = await getProfile({}, { initData: { user: { id: 77, first_name: 'Neo', username: 'neo' } } });
+    assert.equal(profile.id, 77);
+    assert.equal(profile.registered, true);
+    assert.equal(profile.role, 'user');
+    assert.equal(profile.createdAt, 500);
   });
 });

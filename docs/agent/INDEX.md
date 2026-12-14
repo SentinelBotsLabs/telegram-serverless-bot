@@ -15,6 +15,9 @@ Match task keywords to the owning docs and source files before editing.
 | **Background tasks, `/remind`, `/broadcast`** | [`DEVELOPER_TRAPS.md`](../specs/DEVELOPER_TRAPS.md) (`#5`–`#8`, `#12`) | `tgcloud/tasks/*`, `tgcloud/lib/modules/remind.js`, `broadcast.js` |
 | **SQLite schema, `users`, `outbox`, `processedUpdates`** | [`DEVELOPER_TRAPS.md`](../specs/DEVELOPER_TRAPS.md) (`#2`, `#11`) | `tgcloud/schema.js`, `tgcloud/lib/users.js`, `tgcloud/lib/core/idempotency.js` |
 | **Telegram Stars (`XTR`), Inline Mode** | [`docs/code-map/CODE_MAP.md`](../code-map/CODE_MAP.md) | `examples/pre_checkout_query.js`, `examples/inline_query.js` |
+| **Mini App, `endpoints/`, `getProfile`** | [`CONTEXT.md`](../../CONTEXT.md), [`docs/code-map/CODE_MAP.md`](../code-map/CODE_MAP.md) | `tgcloud/endpoints/getProfile.js`, `public/index.html`, `tgcloud.jsonc` |
+| **Admin `/export`, data portability** | [`docs/code-map/CODE_MAP.md`](../code-map/CODE_MAP.md) | `tgcloud/lib/modules/exportData.js`, `tgcloud/lib/users.js` |
+| **Migrating from grammY / Telegraf / PTB** | [`migrating-from-grammy-telegraf.md`](../guides/migrating-from-grammy-telegraf.md) | `docs/guides/migrating-from-grammy-telegraf.md` |
 | **Offline tests, SDK mocks, CI** | [`CONTRIBUTING.md`](../../CONTRIBUTING.md), [`DEVELOPER_TRAPS.md`](../specs/DEVELOPER_TRAPS.md) (`#12`) | `tests/mocks/*`, `tests/*.test.js`, `.github/workflows/ci.yml` |
 
 ---

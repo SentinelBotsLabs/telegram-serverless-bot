@@ -4,6 +4,13 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-14
+
+### Added
+- **Mini App & Serverless Endpoint**: Added `tgcloud/endpoints/getProfile.js` (`POST /api/getProfile` with verified `ctx.initData.user`), zero-build `public/index.html` Mini App UI, and `"static": "public"` in `tgcloud.jsonc`.
+- **Admin `/export` Command**: Added paginated JSON portability dump (`/export [cursorId]`) in `tgcloud/lib/modules/exportData.js` with outbox counts and admin RBAC.
+- **Migration Guide**: Added `docs/guides/migrating-from-grammy-telegraf.md` mapping `grammY`, `Telegraf`, and `python-telegram-bot` concepts to Telegram Serverless.
+
 ## [0.1.0] — 2026-12-14
 
 ### Added

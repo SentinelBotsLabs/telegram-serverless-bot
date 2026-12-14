@@ -27,3 +27,12 @@ _Avoid_: Plugin, microservice
 **Dialog Session**:
 Per-chat conversational state tracking the active step and collected inputs across stateless update invocations.
 _Avoid_: Memory session, global state
+
+
+**Endpoint**:
+Authenticated serverless HTTP handler invoked by the bot's Mini App with platform-verified Telegram user identity.
+_Avoid_: Public webhook, unauthenticated REST route
+
+**Mini App**:
+Static web frontend hosted alongside the bot and connected to backend Endpoints via the Telegram WebApp bridge.
+_Avoid_: External SPA server, standalone web app
