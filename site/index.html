@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Serverless Bot Starter Template (@tgcloud/cli@0.3.0) — SentinelBotsLabs</title>
+  <meta name="description" content="Production-ready, zero-build Telegram Bot and Mini App Starter Template in pure JavaScript (Node.js ESM). Host and run bots free on Telegram Serverless with KV sessions, SQLite Outbox, Telegram Stars, and offline tests." />
+  <link rel="canonical" href="https://sentinelbotslabs.github.io/telegram-serverless-bot/" />
+  <link rel="icon" type="image/png" href="./telegram-serverless-bot-logo.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Telegram Serverless Bot Starter Template" />
+  <meta property="og:description" content="Zero-build JavaScript (Node.js ESM) bot & Mini App template. Run production bots free on Telegram Serverless (@tgcloud/cli@0.3.0)." />
+  <meta property="og:url" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/" />
+  <meta property="og:image" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/telegram-serverless-bot-logo.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Telegram Serverless Bot Starter Template" />
+  <meta name="twitter:description" content="Zero-build Telegram Bot & Mini App Starter Template on Telegram Serverless (@tgcloud/cli@0.3.0)." />
+  <meta name="twitter:image" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/telegram-serverless-bot-logo.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Telegram Serverless Bot Starter Template",
+    "codeRepository": "https://github.com/SentinelBotsLabs/telegram-serverless-bot",
+    "programmingLanguage": "JavaScript",
+    "runtimePlatform": "Telegram Serverless V8 Isolates (@tgcloud/cli@0.3.0)",
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-2: #192230;
+      --border: #253142;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #26a5e4;
+      --accent-hover: #3ab4f0;
+      --green: #2ea043;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 500px at 50% -120px, rgba(38, 165, 228, 0.16), transparent), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 20, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand img { width: 34px; height: auto; }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; align-items: center; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .hero { padding: 64px 0 44px; text-align: center; }
+    .hero-logo { width: 108px; height: auto; margin-bottom: 18px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(38, 165, 228, 0.4);
+      background: rgba(38, 165, 228, 0.12);
+      color: #6bc6f5;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(30px, 5vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 auto 28px;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #07131c; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    section { padding: 40px 0; }
+    h2 { font-size: 24px; margin: 0 0 18px; letter-spacing: -0.01em; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    code {
+      font-family: var(--mono);
+      background: rgba(110, 118, 129, 0.22);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 88%;
+    }
+    .code-box {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      overflow-x: auto;
+    }
+    .code-box pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #c9d1d9;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 44px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="./telegram-serverless-bot-logo.png" alt="Telegram Serverless Bot Starter Template logo" />
+        <span>Telegram-Serverless-Bot</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#compare">Compare</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img class="hero-logo" src="./telegram-serverless-bot-logo.png" alt="Telegram Serverless Bot Starter Template (@GramServerlessBot) logo" />
+      <div><span class="pill">@tgcloud/cli@0.3.0 · MIT License · Zero Servers</span></div>
+      <h1>Build &amp; Run Production Telegram Bots Free on Telegram Serverless</h1>
+      <p class="subtitle">
+        Zero-build JavaScript (Node.js ESM) Starter Template with <code>sdk/kv</code> Dialog Sessions,
+        Hybrid Fast-Path + Durable SQLite Outbox, Telegram Stars (<code>XTR</code>), Mini App endpoints, and offline <code>node:test</code> mocks.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://t.me/GramServerlessBot">▶ Try Live: @GramServerlessBot</a>
+        <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/generate">⚡ Use This Template</a>
+        <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot">★ View on GitHub</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built-In Production Capabilities</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>⚡ Free Production Hosting</h3>
+          <p>Runs natively inside Telegram V8 isolates (&lt;5ms cold starts) with built-in SQLite, KV, cache, and tasks — zero VPS bills.</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Rate-Limit Safe Outbox</h3>
+          <p><code>sdk/cache</code> Rate Gate (1/s chat, 20/m group, 25/s global) + SQLite Outbox + UTC cron drainer handles <code>429 retry_after</code>.</p>
+        </div>
+        <div class="card">
+          <h3>💬 KV Dialog Sessions</h3>
+          <p>Multi-step wizards (<code>/feedback</code>, <code>/cancel</code>) scoped per <code>(chatId, userId)</code> in <code>sdk/kv</code> with TTL expiration.</p>
+        </div>
+        <div class="card">
+          <h3>⭐ Telegram Stars (XTR)</h3>
+          <p>Built-in <code>/donate</code> with one-time <code>sendInvoice</code>, 30-day recurring <code>createInvoiceLink</code>, and <code>pre_checkout_query</code>.</p>
+        </div>
+        <div class="card">
+          <h3>📱 Mini App + Endpoint</h3>
+          <p>Zero-build <code>public/index.html</code> calling verified <code>initData</code> endpoint <code>tgcloud/endpoints/getProfile.js</code>.</p>
+        </div>
+        <div class="card">
+          <h3>🧪 Offline CI &amp; AI-Ready</h3>
+          <p>22 offline <code>node:test</code> checks with in-memory <code>sdk/*</code> mocks, plus <code>AGENTS.md</code> and onboarding prompt for AI coding agents.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2>How It Compares</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Telegram-Serverless-Bot (0.3.0)</th>
+              <th>Other Basic Templates</th>
+              <th>Typical VPS Bot (grammY / Telegraf)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Hosting &amp; Server Cost</strong></td><td>✅ Free on Telegram Serverless</td><td>✅ Free on Telegram Serverless</td><td>❌ VPS / container billing</td></tr>
+            <tr><td><strong>CLI &amp; Runtime Layout</strong></td><td>✅ Modern <code>@tgcloud/cli@0.3.0</code> (<code>tgcloud/</code>)</td><td>⚠️ Older <code>0.1.x</code> root layout</td><td>⚠️ Node.js + <code>node_modules</code></td></tr>
+            <tr><td><strong>Rate Gate + SQLite Outbox</strong></td><td>✅ Hybrid Fast-Path + Cron Drainer</td><td>❌ None</td><td>⚠️ Extra Redis/queue setup</td></tr>
+            <tr><td><strong>KV Dialog Sessions</strong></td><td>✅ <code>sdk/kv</code> per-<code>(chatId, userId)</code> TTL</td><td>❌ None</td><td>⚠️ External store or memory</td></tr>
+            <tr><td><strong>Telegram Stars (XTR + 30d Sub)</strong></td><td>✅ <code>/donate</code> + <code>pre_checkout_query</code> + DB</td><td>❌ None</td><td>⚠️ Manual integration</td></tr>
+            <tr><td><strong>Mini App + Verified Endpoint</strong></td><td>✅ <code>endpoints/getProfile.js</code> + <code>public/</code></td><td>❌ None</td><td>⚠️ Separate Express/FastAPI</td></tr>
+            <tr><td><strong>Offline Tests &amp; Updates</strong></td><td>✅ 22 offline tests + CI + Dependabot</td><td>❌ None / frozen on <code>0.1.x</code></td><td>⚠️ Custom setup</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>60-Second Quick Start</h2>
+      <div class="code-box">
+        <button class="copy-btn" type="button" onclick="copySetup(this)">Copy</button>
+        <pre id="setup-cmd">git clone https://github.com/SentinelBotsLabs/telegram-serverless-bot.git
+cd telegram-serverless-bot && npm install
+npx tgcloud login
+npx tgcloud push schema && npx tgcloud migrate --safe
+npx tgcloud push && npx tgcloud webhook sync</pre>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details>
+        <summary>Is Telegram Serverless free?</summary>
+        <p>Yes — Telegram Serverless hosts your V8 JavaScript modules, SQLite database, KV store, cache, tasks, and Mini App static site directly on Telegram's infrastructure with no VPS or external hosting bill.</p>
+      </details>
+      <details>
+        <summary>How do I test locally without touching my live bot?</summary>
+        <p>Run <code>npm run check &amp;&amp; npm test</code>. All 22 tests run offline against in-memory <code>sdk/*</code> mocks with zero network calls or tokens.</p>
+      </details>
+      <details>
+        <summary>Can I export my SQLite data?</summary>
+        <p>Yes — use the built-in admin <code>/export [cursorId]</code> command in private chat for paginated JSON exports.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>MIT License · Built by <a href="https://github.com/SentinelBotsLabs">SentinelBotsLabs</a></span>
+    <span>
+      <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/blob/main/docs/guides/migrating-from-grammy-telegraf.md">Migration Guide</a> ·
+      <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/discussions">Discussions</a> ·
+      <a href="https://t.me/GramServerlessBot">@GramServerlessBot</a>
+    </span>
+  </footer>
+
+  <script>
+    function copySetup(btn) {
+      const text = document.getElementById('setup-cmd').textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

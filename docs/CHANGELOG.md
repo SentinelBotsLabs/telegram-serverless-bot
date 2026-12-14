@@ -4,6 +4,9 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+### Added
+- Zero-build GitHub Pages landing site (`site/index.html`, `site/robots.txt`, `site/sitemap.xml`) deployed via `.github/workflows/pages.yml`.
+
 ### Fixed & Improved
 - Added unified in-place `home:open` navigation across `/start`, `/menu` (including `Reopen Menu` + `Home` on close), `/donate` (`Home` + `Close`), `/whoami`, and `/feedback` end states.
 - Reformatted `/whoami` into separate tap-to-copy rows (`User ID`, `Name`, `Username`, `Language`, `Chat Type`, and `Chat ID` when distinct).

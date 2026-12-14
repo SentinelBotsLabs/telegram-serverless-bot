@@ -79,6 +79,8 @@ Exact inventory of runtime modules (`tgcloud/`), copy-ready recipes (`examples/`
 | `.github/workflows/ci.yml` | Runs `npm run check` and `npm test` on Node 20 & 22 |
 | `.github/workflows/release.yml` | Publishes GitHub Releases from `v*.*.*` tags + `docs/CHANGELOG.md` |
 | `.github/workflows/deploy.yml` | Deploys `@GramServerlessBot` (`production` environment) on release |
+| `.github/workflows/pages.yml` | Deploys `site/` static landing page to GitHub Pages |
+| `site/index.html`, `robots.txt`, `sitemap.xml` | Zero-build GitHub Pages landing site |
 | `.github/ISSUE_TEMPLATE/*`, `PULL_REQUEST_TEMPLATE.md` | Structured issue forms, Discussions routing, and V8 PR checklist |
 | `.github/dependabot.yml`, `.github/CODEOWNERS` | Weekly npm/Actions dependency updates and PR owner routing |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | Contributor guide, private security reporting, and community standards |
