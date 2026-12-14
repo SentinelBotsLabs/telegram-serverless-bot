@@ -46,3 +46,6 @@ Known Telegram Serverless (`@tgcloud/cli@0.3.0`) and Starter Kit pitfalls.
     Checking Telegram's 4096-char `sendMessage` limit *before* `escapeHtml()` breaks on JSON (`"` -> `&quot;`). Always measure/fit against the escaped length (`fitEscapedJson()` in [`tgcloud/lib/modules/exportData.js`](../../tgcloud/lib/modules/exportData.js)) so entities are never split.
 15. **Trap #15 — Mini App `Serverless.call` Without `initData` & Same-Origin Host:**
     `Telegram.WebApp.Serverless.call` is defined even in desktop browsers outside Telegram and throws synchronously if `initData` is empty. Guard `wa.initData` + `try/catch`, and host the Mini App via `"static"` (`app<id>.tgcloud.ai`) since `Serverless.call` posts to `/api/<name>` on the same origin.
+
+16. **Trap #16 — Recurring Stars (`XTR`) Require `createInvoiceLink` + `subscription_period: 2592000`:**
+    `sendInvoice` only supports one-time payments. Recurring Stars subscriptions require `api.createInvoiceLink` with `currency: 'XTR'`, `provider_token: ''`, **exactly 1** `LabeledPrice` (<= 10,000 Stars), and `subscription_period: 2592000` (30 days; see [`tgcloud/lib/modules/donate.js`](../../tgcloud/lib/modules/donate.js)).

@@ -19,7 +19,7 @@ Production-ready, zero-build **Telegram Bot Starter Kit** for **[Telegram Server
 - **Zero Servers, Zero Build Step:** Pure ES Modules inside `tgcloud/` — `@tgcloud/cli` is the only `devDependency`.
 - **Rate-Limit Safe Out of the Box:** Respects Telegram Bot API limits (`1/s` per chat, `20/min` per group, `~30/s` global, `429 retry_after`) without `setTimeout` or lost messages.
 - **Multi-Step Wizards Without Migrations:** Per-`(chatId, userId)` **Dialog Sessions** live in `sdk/kv` with automatic TTL expiration and `/cancel` safety.
-- **Lean Active Isolates:** Only `message.js` and `callback_query.js` run by default; **Telegram Stars (`XTR`)** and **Inline Mode** live in `examples/` until needed.
+- **Lean Active Isolates:** Only `message.js`, `callback_query.js`, and `pre_checkout_query.js` run by default; **Inline Mode** lives in `examples/` until needed.
 - **Offline CI & Agent-Ready:** Full in-memory mocks for `sdk`, `sdk/db`, `sdk/cache`, `sdk/kv`, and `sdk/tasks`, plus [`AGENTS.md`](AGENTS.md) and [`docs/agent/INDEX.md`](docs/agent/INDEX.md) for AI coding assistants.
 
 ### Hybrid Fast-Path & Outbox Architecture
@@ -46,11 +46,12 @@ flowchart LR
 | `/feedback`, `/cancel` | [`feedbackWizard.js`](tgcloud/lib/modules/feedbackWizard.js) | `sdk/kv` `Dialog Session` wizard with TTL & group isolation |
 | `/remind <sec> <text>` | [`remind.js`](tgcloud/lib/modules/remind.js) + [`sendReminder.js`](tgcloud/tasks/sendReminder.js) | `sdk/tasks` delayed execution + `sdk/cache` anti-spam |
 | `/whoami` | [`whoami.js`](tgcloud/lib/modules/whoami.js) | Instant Telegram user/chat/forward-origin identity card |
+| `/donate` | [`donate.js`](tgcloud/lib/modules/donate.js) + [`pre_checkout_query.js`](tgcloud/handlers/pre_checkout_query.js) | Telegram Stars (`XTR`) one-time `sendInvoice` & 30d recurring `createInvoiceLink` |
 | `/broadcast <text>` | [`broadcast.js`](tgcloud/lib/modules/broadcast.js) + [`sendBroadcast.js`](tgcloud/tasks/sendBroadcast.js) | Admin RBAC, paginated `Outbox` fan-out, `403` auto-skip |
 | `/export [cursor]` | [`exportData.js`](tgcloud/lib/modules/exportData.js) | Admin-only paginated JSON data portability dump |
 | Mini App (`getProfile`) | [`getProfile.js`](tgcloud/endpoints/getProfile.js) + [`public/index.html`](public/index.html) | Verified `initData` endpoint via `Telegram.WebApp.Serverless.call` |
 
-To enable **Telegram Stars (`XTR`)** or **Inline Mode**, copy [`examples/pre_checkout_query.js`](examples/pre_checkout_query.js) or [`examples/inline_query.js`](examples/inline_query.js) into `tgcloud/handlers/` and run `npx tgcloud push`.
+To enable **Inline Mode**, copy [`examples/inline_query.js`](examples/inline_query.js) into `tgcloud/handlers/` and run `npx tgcloud push`.
 
 ### 60-Second Quick Start & Deployment
 

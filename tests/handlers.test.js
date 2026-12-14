@@ -2,10 +2,11 @@ import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { __mock, apiCalls, db, EndpointError, enqueuedTasks } from 'sdk';
 import { eq } from 'sdk/db';
-import { outbox, users } from '../tgcloud/schema.js';
+import { donations, outbox, users } from '../tgcloud/schema.js';
 import getProfile from '../tgcloud/endpoints/getProfile.js';
 import handleMessage from '../tgcloud/handlers/message.js';
 import handleCallbackQuery from '../tgcloud/handlers/callback_query.js';
+import handlePreCheckoutQuery from '../tgcloud/handlers/pre_checkout_query.js';
 import sendBroadcast from '../tgcloud/tasks/sendBroadcast.js';
 import sendReminder from '../tgcloud/tasks/sendReminder.js';
 
@@ -306,5 +307,80 @@ describe('Handlers, Feature Modules & Broadcast Task', () => {
     assert.equal(profile.registered, true);
     assert.equal(profile.role, 'user');
     assert.equal(profile.createdAt, 500);
+  });
+
+  it('handles /donate XTR one-time & recurring flows, pre_checkout_query, and successful_payment', async () => {
+    __mock.onApi('createInvoiceLink', async (_m, params) => {
+      assert.equal(params.currency, 'XTR');
+      assert.equal(params.provider_token, '');
+      assert.equal(params.subscription_period, 2592000);
+      return 'https://t.me/$sub_link_test';
+    });
+
+    await handleMessage(
+      { message_id: 1, chat: { id: 50, type: 'private' }, from: { id: 50 }, text: '/donate' },
+      { update: { update_id: 950 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /Telegram Stars \(XTR\)/);
+
+    __mock.advanceTime(2);
+    await handleCallbackQuery(
+      { id: 'cb-d1', from: { id: 50 }, message: { chat: { id: 50, type: 'private' } }, data: 'donate:tip:50:50' },
+      { update: { update_id: 951 } }
+    );
+    const invCall = apiCalls.find((c) => c.method === 'sendInvoice');
+    assert.equal(invCall.params.currency, 'XTR');
+    assert.equal(invCall.params.provider_token, '');
+    assert.equal(invCall.params.prices[0].amount, 50);
+
+    __mock.advanceTime(2);
+    await handleCallbackQuery(
+      { id: 'cb-d2', from: { id: 50 }, message: { chat: { id: 50, type: 'private' } }, data: 'donate:sub:50:50' },
+      { update: { update_id: 952 } }
+    );
+    assert.equal(
+      apiCalls.at(-1).params.reply_markup.inline_keyboard[0][0].url,
+      'https://t.me/$sub_link_test'
+    );
+
+    await handlePreCheckoutQuery({
+      id: 'pcq-ok',
+      from: { id: 50 },
+      currency: 'XTR',
+      total_amount: 50,
+      invoice_payload: 'donate:sub:50:50',
+    });
+    assert.equal(apiCalls.at(-1).params.ok, true);
+
+    await handlePreCheckoutQuery({
+      id: 'pcq-bad',
+      from: { id: 50 },
+      currency: 'XTR',
+      total_amount: 1,
+      invoice_payload: 'donate:once:50:50',
+    });
+    assert.equal(apiCalls.at(-1).params.ok, false);
+
+    __mock.advanceTime(2);
+    await handleMessage({ message_id: 10, chat: { id: 50, type: 'private' }, from: { id: 50 }, text: '/feedback' }, { update: { update_id: 9520 } });
+    __mock.advanceTime(2);
+    await handleMessage(
+      {
+        message_id: 2,
+        chat: { id: 50, type: 'private' },
+        from: { id: 50 },
+        successful_payment: {
+          currency: 'XTR',
+          total_amount: 50,
+          invoice_payload: 'donate:sub:50:50',
+          telegram_payment_charge_id: 'chg_123',
+          is_recurring: true,
+          subscription_expiration_date: 1799999999,
+        },
+      },
+      { update: { update_id: 953 } }
+    );
+    assert.match(apiCalls.at(-1).params.text, /chg_123/);
+    assert.equal(await db.$count(donations, eq(donations.chargeId, 'chg_123')), 1);
   });
 });

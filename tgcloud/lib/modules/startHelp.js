@@ -11,6 +11,9 @@ function buildWelcomeMarkup(ownerId) {
         { text: '🧭 Interactive Menu', callback_data: encodeCallback('menu', 'open', ownerId ?? '') },
         { text: '💬 Send Feedback', callback_data: encodeCallback('fb', 'start') },
       ],
+      [
+        { text: '⭐ Donate (Stars)', callback_data: encodeCallback('donate', 'open', ownerId ?? '') },
+      ],
     ],
   };
 }
@@ -36,6 +39,7 @@ function buildHelpText(firstName, deepLinkParam) {
     '/feedback — Multi-step KV Dialog Session wizard',
     '/remind &lt;sec&gt; &lt;text&gt; — Delayed background task demo',
     '/whoami — Inspect your Telegram user &amp; chat IDs',
+    '/donate — Telegram Stars (XTR) one-time &amp; recurring demo',
     '/cancel — Abort any active dialog',
     '/broadcast &lt;text&gt; — Admin Outbox broadcast'
   );

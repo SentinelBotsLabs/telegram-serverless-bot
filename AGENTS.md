@@ -39,7 +39,7 @@ Use `read_file` with targeted line ranges. Never guess SDK APIs or schema behavi
 1. **Zero external runtime deps:** Never import npm packages or Node builtins (`fs`, `path`, `Buffer`, `process.env`, `setTimeout`, `setInterval`) inside `tgcloud/`.
 2. **Relative `.js` imports only:** Local imports inside `tgcloud/` must stay inside `tgcloud/` and end with `.js` (e.g., `../schema.js`). Only `sdk` and `sdk/*` (`sdk/db`, `sdk/api`, `sdk/fetch`, `sdk/cache`, `sdk/kv`, `sdk/tasks`) are valid bare specifiers.
 3. **Flat entry directories:** `tgcloud/handlers/`, `tgcloud/endpoints/`, and `tgcloud/tasks/` must remain flat (one level). Shared code belongs in `tgcloud/lib/`.
-4. **Lean active handlers:** Keep only `handlers/message.js` and `handlers/callback_query.js` active. Do not add unused handler files (each file wakes an isolate for that update type; see [ADR-0003](docs/adr/0003-split-kv-sessions-and-lean-handlers.md)).
+4. **Lean active handlers:** Keep only `handlers/message.js`, `handlers/callback_query.js`, and `handlers/pre_checkout_query.js` active. Do not add unused handler files (each file wakes an isolate for that update type; see [ADR-0003](docs/adr/0003-split-kv-sessions-and-lean-handlers.md)).
 5. **No SQLite foreign keys:** `.references()` and `foreignKey()` throw at declaration. Enforce relationships in `tgcloud/lib/`.
 6. **Await every `db` terminal:** `.get()`, `.all()`, `.values()`, `.run()`, and `db.$count()` are async.
 7. **Outbound Rate Gate & Urgent Acks:** User messages/edits go through `lib/outbound/sender.js` (`send()` / `enqueue()`). Only `ackCallback` and `ackPreCheckout` bypass the Rate Gate.

@@ -70,3 +70,24 @@ export const processedUpdates = table(
     createdIdx: index('idx_processed_updates_created').on(t.createdAt),
   })
 );
+
+/**
+ * Recorded Telegram Stars (`XTR`) one-time and recurring donations.
+ */
+export const donations = table(
+  'donations',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    userId: integer('user_id').notNull(),
+    chatId: integer('chat_id').notNull(),
+    amountXtr: integer('amount_xtr').notNull(),
+    isRecurring: boolean('is_recurring').notNull().default(false),
+    subscriptionExpiration: integer('subscription_expiration'),
+    chargeId: text('charge_id').notNull().unique(),
+    payload: text('payload').notNull(),
+    createdAt: integer('created_at').notNull().default(sql`(unixepoch())`),
+  },
+  (t) => ({
+    userIdx: index('idx_donations_user').on(t.userId, t.createdAt),
+  })
+);

@@ -8,9 +8,10 @@ Exact inventory of runtime modules (`tgcloud/`), copy-ready recipes (`examples/`
 
 | File | Role | Key Exports |
 | :--- | :--- | :--- |
-| `tgcloud/schema.js` | SQLite schema (no FKs) | `users`, `outbox`, `processedUpdates` |
+| `tgcloud/schema.js` | SQLite schema (no FKs) | `users`, `outbox`, `processedUpdates`, `donations` |
 | `tgcloud/handlers/message.js` | Message update entrypoint | `default async (message, ctx)` -> `handleUpdate('message', ...)` |
 | `tgcloud/handlers/callback_query.js` | Callback query entrypoint | `default async (query, ctx)` -> `handleUpdate('callback_query', ...)` |
+| `tgcloud/handlers/pre_checkout_query.js` | Telegram Stars (`XTR`) pre-checkout entrypoint | `default async (query)`, `isValidDonationCheckout` |
 | `tgcloud/tasks/drainOutbox.js` | Priority Outbox Drainer (cron + task) | `default async (input, ctx)` |
 | `tgcloud/tasks/sendBroadcast.js` | Paginated admin broadcast fan-out | `default async (input, ctx)` |
 | `tgcloud/tasks/sendReminder.js` | Delayed `/remind` delivery task | `default async (input)` |
@@ -51,6 +52,7 @@ Exact inventory of runtime modules (`tgcloud/`), copy-ready recipes (`examples/`
 | `tgcloud/lib/modules/feedbackWizard.js` | `/feedback`, `fb:*`, `feedback` session | `registerFeedbackWizard` |
 | `tgcloud/lib/modules/remind.js` | `/remind <sec> <text>` (rate-limited 3/min) | `registerRemind` |
 | `tgcloud/lib/modules/whoami.js` | `/whoami` (HTML ID + forward card) | `registerWhoami` |
+| `tgcloud/lib/modules/donate.js` | `/donate`, `donate:*`, `successful_payment` (`XTR` + recurring) | `registerDonate`, `handleSuccessfulPayment` |
 | `tgcloud/lib/modules/broadcast.js` | `/broadcast <text>` (admin-gated) | `registerBroadcast` |
 | `tgcloud/lib/modules/exportData.js` | `/export [cursorId]` (admin JSON dump) | `registerExport` |
 | `tgcloud/endpoints/getProfile.js` | Mini App `POST /api/getProfile` (`initData` verified) | default export |

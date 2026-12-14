@@ -4,6 +4,11 @@ All notable changes to `SentinelBotsLabs/telegram-serverless-bot` are documented
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-14
+
+### Added
+- **Telegram Stars (`XTR`) `/donate` Module**: Added `tgcloud/lib/modules/donate.js` (one-time `sendInvoice` tiers + 30-day recurring `createInvoiceLink`), active `tgcloud/handlers/pre_checkout_query.js` (amending `ADR-0003` and `AGENTS.md`), SQLite `donations` table in `tgcloud/schema.js`, and Trap `#16` in `docs/specs/DEVELOPER_TRAPS.md`.
+
 ### Documentation
 - Added Traps `#13`–`#15` (stateless CI `--force`, `escapeHtml()` 6× JSON expansion, Mini App `initData` guard) to `docs/specs/DEVELOPER_TRAPS.md` and linked it in `CONTRIBUTING.md`.
 

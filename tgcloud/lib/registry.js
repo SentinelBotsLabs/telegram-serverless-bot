@@ -4,6 +4,7 @@ import { clearSession, getSession } from './core/fsm.js';
 import { claimUpdate, releaseUpdate } from './core/idempotency.js';
 import { createRouter } from './core/router.js';
 import { registerBroadcast } from './modules/broadcast.js';
+import { handleSuccessfulPayment, registerDonate } from './modules/donate.js';
 import { registerExport } from './modules/exportData.js';
 import { registerFeedbackWizard } from './modules/feedbackWizard.js';
 import { registerMenu } from './modules/menu.js';
@@ -30,6 +31,7 @@ function buildRouter() {
   registerFeedbackWizard(router);
   registerRemind(router);
   registerWhoami(router);
+  registerDonate(router);
   registerBroadcast(router);
   registerExport(router);
 
@@ -104,7 +106,16 @@ const pipeline = compose([
     await next();
   },
 
-  // 4. Feature Module router
+  // 4. Telegram Stars payment receipts (must precede Dialog Session routing)
+  async function paymentMiddleware(ctx, next) {
+    if (ctx.type === 'message' && ctx.message?.successful_payment) {
+      await handleSuccessfulPayment(ctx);
+      return;
+    }
+    await next();
+  },
+
+  // 5. Feature Module router
   buildRouter().middleware(),
 ]);
 
