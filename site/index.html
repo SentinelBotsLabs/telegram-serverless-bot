@@ -3,27 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telegram Serverless Bot Starter Template (@tgcloud/cli@0.3.0) — SentinelBotsLabs</title>
-  <meta name="description" content="Production-ready, zero-build Telegram Bot and Mini App Starter Template in pure JavaScript (Node.js ESM). Host and run bots free on Telegram Serverless with KV sessions, SQLite Outbox, Telegram Stars, and offline tests." />
+  <title>Telegram-Serverless-Bot — Free, Zero-Build Starter Template (@tgcloud/cli@0.3.0)</title>
+  <meta name="description" content="Production-ready, zero-build Telegram Bot and Mini App Starter Template in pure JavaScript (Node.js ESM). Run bots free on Telegram Serverless with KV sessions, SQLite Outbox, Telegram Stars, and offline tests." />
   <link rel="canonical" href="https://sentinelbotslabs.github.io/telegram-serverless-bot/" />
   <link rel="icon" type="image/png" href="./telegram-serverless-bot-logo.png" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Telegram Serverless Bot Starter Template" />
-  <meta property="og:description" content="Zero-build JavaScript (Node.js ESM) bot & Mini App template. Run production bots free on Telegram Serverless (@tgcloud/cli@0.3.0)." />
+  <meta property="og:title" content="Telegram-Serverless-Bot — Zero-Build Starter Template" />
+  <meta property="og:description" content="Run production Telegram bots and Mini Apps free on Telegram Serverless (@tgcloud/cli@0.3.0)." />
   <meta property="og:url" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/" />
   <meta property="og:image" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/telegram-serverless-bot-logo.png" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Telegram Serverless Bot Starter Template" />
-  <meta name="twitter:description" content="Zero-build Telegram Bot & Mini App Starter Template on Telegram Serverless (@tgcloud/cli@0.3.0)." />
+  <meta name="twitter:title" content="Telegram-Serverless-Bot — Zero-Build Starter Template" />
+  <meta name="twitter:description" content="Run production Telegram bots and Mini Apps free on Telegram Serverless (@tgcloud/cli@0.3.0)." />
   <meta name="twitter:image" content="https://sentinelbotslabs.github.io/telegram-serverless-bot/telegram-serverless-bot-logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
-    "name": "Telegram Serverless Bot Starter Template",
+    "name": "Telegram-Serverless-Bot",
     "codeRepository": "https://github.com/SentinelBotsLabs/telegram-serverless-bot",
     "programmingLanguage": "JavaScript",
     "runtimePlatform": "Telegram Serverless V8 Isolates (@tgcloud/cli@0.3.0)",
@@ -33,249 +37,458 @@
 
   <style>
     :root {
-      --bg: #0b0f14;
-      --surface: #131922;
-      --surface-2: #192230;
-      --border: #253142;
-      --text: #e6edf3;
-      --muted: #93a1b3;
-      --accent: #26a5e4;
-      --accent-hover: #3ab4f0;
-      --green: #2ea043;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --canvas: #0e1621;
+      --surface: #17212b;
+      --surface-reply: #1e2c3a;
+      --surface-user: #2b5278;
+      --border: #243242;
+      --ink: #f5f7fa;
+      --muted: #8e9fad;
+      --tg-blue: #2aabee;
+      --tg-blue-hover: #40b6f5;
+      --ok: #4ad295;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: radial-gradient(1200px 500px at 50% -120px, rgba(38, 165, 228, 0.16), transparent), var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--accent); text-decoration: none; }
+
+    a { color: var(--tg-blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
-    header {
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--tg-blue);
+      outline-offset: 2px;
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top bar */
+    .topbar {
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 15, 20, 0.85);
-      backdrop-filter: blur(10px);
+      background: rgba(14, 22, 33, 0.92);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .nav {
+    .topbar-inner {
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      height: 64px;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
+      color: var(--ink);
       font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
+      font-size: 15px;
+      letter-spacing: -0.01em;
     }
-    .brand img { width: 34px; height: auto; }
-    .nav-links { display: flex; gap: 18px; font-size: 14px; align-items: center; }
-    .nav-links a { color: var(--muted); font-weight: 500; }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-    .hero { padding: 64px 0 44px; text-align: center; }
-    .hero-logo { width: 108px; height: auto; margin-bottom: 18px; }
-    .pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(38, 165, 228, 0.4);
-      background: rgba(38, 165, 228, 0.12);
-      color: #6bc6f5;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 16px;
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 32px; height: auto; }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
     }
+    .nav a { color: var(--muted); font-weight: 500; }
+    .nav a:hover { color: var(--ink); text-decoration: none; }
+
+    /* Split Hero */
+    .hero {
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--tg-blue);
+    }
+    .hero-mark img { width: 42px; height: auto; }
     h1 {
-      margin: 0 auto 16px;
-      max-width: 780px;
-      font-size: clamp(30px, 5vw, 46px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      max-width: 18ch;
     }
-    .subtitle {
-      margin: 0 auto 28px;
-      max-width: 680px;
+    .lead {
+      margin: 0 0 26px;
       color: var(--muted);
       font-size: 17px;
+      max-width: 54ch;
     }
-    .cta-row {
+    .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      justify-content: center;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
+      padding: 11px 18px;
+      border-radius: 8px;
       font-weight: 600;
       font-size: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--text);
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      color: var(--ink);
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #07131c; }
-    .btn.primary:hover { background: var(--accent-hover); }
-    section { padding: 40px 0; }
-    h2 { font-size: 24px; margin: 0 0 18px; letter-spacing: -0.01em; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+    .btn:hover { border-color: var(--tg-blue); text-decoration: none; }
+    .btn-primary {
+      background: var(--tg-blue);
+      border-color: var(--tg-blue);
+      color: #06131c;
     }
-    .card {
+    .btn-primary:hover { background: var(--tg-blue-hover); border-color: var(--tg-blue-hover); }
+
+    /* Interactive Telegram Chat Preview */
+    .tg-window {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 14px;
+      overflow: hidden;
     }
-    .card h3 { margin: 0 0 6px; font-size: 16px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    code {
-      font-family: var(--mono);
-      background: rgba(110, 118, 129, 0.22);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 88%;
+    .tg-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #141d27;
     }
-    .code-box {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+    .tg-bot-id { display: flex; align-items: center; gap: 10px; }
+    .tg-bot-id img { width: 28px; height: auto; }
+    .tg-bot-name { font-size: 14px; font-weight: 600; line-height: 1.2; }
+    .tg-bot-sub { font-size: 12px; color: var(--tg-blue); }
+    .tg-telemetry {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ok);
+    }
+    .tg-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #121b24;
       overflow-x: auto;
     }
-    .code-box pre {
-      margin: 0;
-      font-family: var(--mono);
+    .tg-tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tg-tab:hover { color: var(--ink); border-color: #3a4f66; }
+    .tg-tab.active {
+      background: rgba(42, 171, 238, 0.14);
+      border-color: var(--tg-blue);
+      color: var(--tg-blue);
+    }
+    .tg-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 235px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(42, 171, 238, 0.05), transparent 55%),
+        #0c141d;
+    }
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--surface-user);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 12px 12px 2px 12px;
+      font-family: var(--font-mono);
       font-size: 13px;
-      color: #c9d1d9;
+    }
+    .bubble-bot {
+      align-self: flex-start;
+      max-width: 92%;
+      background: var(--surface-reply);
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      border-radius: 12px 12px 12px 2px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble-bot code {
+      font-family: var(--font-mono);
+      background: rgba(14, 22, 33, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .tg-kbd {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      max-width: 92%;
+    }
+    .tg-kbd-btn {
+      background: rgba(30, 44, 58, 0.9);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* Sections */
+    .section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+    .section:last-of-type { border-bottom: 0; }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: -0.015em;
+    }
+    .section-lead {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 64ch;
+    }
+
+    /* Editorial capability rows (not generic SaaS cards) */
+    .cap-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 36px;
+    }
+    .cap-item {
+      padding-left: 14px;
+      border-left: 2px solid var(--border);
+    }
+    .cap-item h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .cap-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 56ch;
+    }
+    code {
+      font-family: var(--font-mono);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 86%;
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #141d27; font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Quick start */
+    .deploy-box {
+      position: relative;
+      background: #111923;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+    .deploy-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: #d6e1ec;
     }
     .copy-btn {
       position: absolute;
       top: 12px;
       right: 12px;
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
     }
-    .copy-btn:hover { border-color: var(--accent); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: var(--surface-2); font-weight: 600; }
-    tr:last-child td { border-bottom: 0; }
+    .copy-btn:hover { border-color: var(--tg-blue); }
+
+    /* FAQ */
+    .faq-list { max-width: 760px; }
     details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
     }
-    summary { cursor: pointer; font-weight: 600; }
-    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    details:first-child { border-top: 1px solid var(--border); }
+    summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 68ch; }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 28px 0 40px;
-      margin-top: 24px;
       color: var(--muted);
       font-size: 13px;
+    }
+    .footer-inner {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
     }
-    @media (max-width: 640px) {
-      .nav-links { display: none; }
-      .hero { padding: 44px 0 28px; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .cap-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav { display: none; }
+      .hero { padding: 36px 0 32px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
       <a class="brand" href="#">
-        <img src="./telegram-serverless-bot-logo.png" alt="Telegram Serverless Bot Starter Template logo" />
+        <img src="./telegram-serverless-bot-logo.png" alt="Telegram-Serverless-Bot logo" />
         <span>Telegram-Serverless-Bot</span>
       </a>
-      <nav class="nav-links">
-        <a href="#features">Features</a>
+      <nav class="nav">
+        <a href="#capabilities">Capabilities</a>
         <a href="#compare">Compare</a>
-        <a href="#quickstart">Quick Start</a>
+        <a href="#quickstart">Deploy</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap">
     <section class="hero">
-      <img class="hero-logo" src="./telegram-serverless-bot-logo.png" alt="Telegram Serverless Bot Starter Template (@GramServerlessBot) logo" />
-      <div><span class="pill">@tgcloud/cli@0.3.0 · MIT License · Zero Servers</span></div>
-      <h1>Build &amp; Run Production Telegram Bots Free on Telegram Serverless</h1>
-      <p class="subtitle">
-        Zero-build JavaScript (Node.js ESM) Starter Template with <code>sdk/kv</code> Dialog Sessions,
-        Hybrid Fast-Path + Durable SQLite Outbox, Telegram Stars (<code>XTR</code>), Mini App endpoints, and offline <code>node:test</code> mocks.
+      <div class="hero-grid">
+        <div>
+          <div class="hero-mark">
+            <img src="./telegram-serverless-bot-logo.png" alt="Telegram Serverless Bot Starter Template" />
+            <span>@tgcloud/cli@0.3.0 · V8 Isolates</span>
+          </div>
+          <h1>Run production Telegram bots with zero servers</h1>
+          <p class="lead">
+            A source-owned JavaScript (Node.js ESM) Starter Template for Telegram Serverless.
+            Host bots and Mini Apps free on Telegram's infrastructure with KV dialog sessions,
+            a rate-safe SQLite Outbox, Telegram Stars, and offline <code>node:test</code> mocks.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://t.me/GramServerlessBot">Open @GramServerlessBot</a>
+            <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/generate">Use GitHub Template</a>
+            <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot">Read Source</a>
+          </div>
+        </div>
+
+        <div class="tg-window" aria-label="Interactive @GramServerlessBot preview">
+          <div class="tg-header">
+            <div class="tg-bot-id">
+              <img src="./telegram-serverless-bot-logo.png" alt="" />
+              <div>
+                <div class="tg-bot-name">@GramServerlessBot</div>
+                <div class="tg-bot-sub">live showcase · V8 isolate</div>
+              </div>
+            </div>
+            <div class="tg-telemetry" id="tg-metric">4ms · Rate Gate OK</div>
+          </div>
+          <div class="tg-tabs" role="tablist">
+            <button class="tg-tab active" type="button" onclick="setPreview('start', this)">/start</button>
+            <button class="tg-tab" type="button" onclick="setPreview('whoami', this)">/whoami</button>
+            <button class="tg-tab" type="button" onclick="setPreview('donate', this)">/donate</button>
+            <button class="tg-tab" type="button" onclick="setPreview('remind', this)">/remind</button>
+          </div>
+          <div class="tg-body" id="tg-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section">
+      <h2>Engineered for Telegram Serverless constraints</h2>
+      <p class="section-lead">
+        Inside <code>tgcloud/</code> there are no npm runtime dependencies, no <code>setTimeout</code>, and no SQLite foreign keys.
+        This template turns those rules into a fast, zero-build production architecture.
       </p>
-      <div class="cta-row">
-        <a class="btn primary" href="https://t.me/GramServerlessBot">▶ Try Live: @GramServerlessBot</a>
-        <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/generate">⚡ Use This Template</a>
-        <a class="btn" href="https://github.com/SentinelBotsLabs/telegram-serverless-bot">★ View on GitHub</a>
-      </div>
-    </section>
-
-    <section id="features">
-      <h2>Built-In Production Capabilities</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>⚡ Free Production Hosting</h3>
-          <p>Runs natively inside Telegram V8 isolates (&lt;5ms cold starts) with built-in SQLite, KV, cache, and tasks — zero VPS bills.</p>
+      <div class="cap-list">
+        <div class="cap-item">
+          <h3>Free production hosting</h3>
+          <p>Runs directly in Telegram V8 sandboxes with built-in SQLite, KV, cache, and scheduled tasks — zero VPS or container billing.</p>
         </div>
-        <div class="card">
-          <h3>🛡️ Rate-Limit Safe Outbox</h3>
-          <p><code>sdk/cache</code> Rate Gate (1/s chat, 20/m group, 25/s global) + SQLite Outbox + UTC cron drainer handles <code>429 retry_after</code>.</p>
+        <div class="cap-item">
+          <h3>Hybrid Fast-Path &amp; SQLite Outbox</h3>
+          <p><code>sdk/cache</code> enforces 1/s chat, 20/min group, and 25/s global quotas inline; throttled or <code>429</code> messages drain via UTC cron.</p>
         </div>
-        <div class="card">
-          <h3>💬 KV Dialog Sessions</h3>
-          <p>Multi-step wizards (<code>/feedback</code>, <code>/cancel</code>) scoped per <code>(chatId, userId)</code> in <code>sdk/kv</code> with TTL expiration.</p>
+        <div class="cap-item">
+          <h3>Group-isolated KV Dialog Sessions</h3>
+          <p>Multi-step wizards (<code>/feedback</code>, <code>/cancel</code>) store state per <code>(chatId, userId)</code> in <code>sdk/kv</code> with automatic TTL expiry.</p>
         </div>
-        <div class="card">
-          <h3>⭐ Telegram Stars (XTR)</h3>
-          <p>Built-in <code>/donate</code> with one-time <code>sendInvoice</code>, 30-day recurring <code>createInvoiceLink</code>, and <code>pre_checkout_query</code>.</p>
+        <div class="cap-item">
+          <h3>Telegram Stars (XTR) &amp; Subscriptions</h3>
+          <p>Built-in <code>/donate</code> supports one-time <code>sendInvoice</code> tiers, 30-day recurring <code>createInvoiceLink</code>, and <code>pre_checkout_query</code>.</p>
         </div>
-        <div class="card">
-          <h3>📱 Mini App + Endpoint</h3>
-          <p>Zero-build <code>public/index.html</code> calling verified <code>initData</code> endpoint <code>tgcloud/endpoints/getProfile.js</code>.</p>
+        <div class="cap-item">
+          <h3>Mini App + verified endpoints</h3>
+          <p>Static <code>public/index.html</code> talks to <code>tgcloud/endpoints/getProfile.js</code> over <code>Telegram.WebApp.Serverless.call</code>.</p>
         </div>
-        <div class="card">
-          <h3>🧪 Offline CI &amp; AI-Ready</h3>
-          <p>22 offline <code>node:test</code> checks with in-memory <code>sdk/*</code> mocks, plus <code>AGENTS.md</code> and onboarding prompt for AI coding agents.</p>
+        <div class="cap-item">
+          <h3>22 offline tests &amp; AI agent docs</h3>
+          <p>In-memory <code>sdk/*</code> ESM mocks run in <code>node:test</code> with zero network calls, backed by <code>AGENTS.md</code> and <code>DEVELOPER_TRAPS.md</code>.</p>
         </div>
       </div>
     </section>
 
-    <section id="compare">
-      <h2>How It Compares</h2>
+    <section id="compare" class="section">
+      <h2>How it compares</h2>
+      <p class="section-lead">Built for <code>@tgcloud/cli@0.3.0</code> from day one, rather than frozen on legacy <code>0.1.x</code> examples.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -299,9 +512,10 @@
       </div>
     </section>
 
-    <section id="quickstart">
-      <h2>60-Second Quick Start</h2>
-      <div class="code-box">
+    <section id="quickstart" class="section">
+      <h2>Deploy in 60 seconds</h2>
+      <p class="section-lead">Requires Node.js 20+ locally for the CLI and a bot token linked via <code>@BotFather → Serverless</code>.</p>
+      <div class="deploy-box">
         <button class="copy-btn" type="button" onclick="copySetup(this)">Copy</button>
         <pre id="setup-cmd">git clone https://github.com/SentinelBotsLabs/telegram-serverless-bot.git
 cd telegram-serverless-bot && npm install
@@ -311,40 +525,89 @@ npx tgcloud push && npx tgcloud webhook sync</pre>
       </div>
     </section>
 
-    <section id="faq">
-      <h2>FAQ</h2>
-      <details>
-        <summary>Is Telegram Serverless free?</summary>
-        <p>Yes — Telegram Serverless hosts your V8 JavaScript modules, SQLite database, KV store, cache, tasks, and Mini App static site directly on Telegram's infrastructure with no VPS or external hosting bill.</p>
-      </details>
-      <details>
-        <summary>How do I test locally without touching my live bot?</summary>
-        <p>Run <code>npm run check &amp;&amp; npm test</code>. All 22 tests run offline against in-memory <code>sdk/*</code> mocks with zero network calls or tokens.</p>
-      </details>
-      <details>
-        <summary>Can I export my SQLite data?</summary>
-        <p>Yes — use the built-in admin <code>/export [cursorId]</code> command in private chat for paginated JSON exports.</p>
-      </details>
+    <section id="faq" class="section">
+      <h2>Questions &amp; answers</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Is Telegram Serverless free?</summary>
+          <p>Yes — Telegram Serverless hosts your V8 JavaScript modules, SQLite database, KV store, cache, tasks, and Mini App static site directly on Telegram's infrastructure with no VPS or external hosting bill.</p>
+        </details>
+        <details>
+          <summary>How do I test changes without touching my live bot?</summary>
+          <p>Run <code>npm run check &amp;&amp; npm test</code>. All 22 tests run offline against in-memory <code>sdk/*</code> mocks with zero network calls or tokens.</p>
+        </details>
+        <details>
+          <summary>Can I migrate from grammY, Telegraf, or python-telegram-bot?</summary>
+          <p>Yes — see the <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/blob/main/docs/guides/migrating-from-grammy-telegraf.md">Migration Guide</a> mapping middleware, sessions, keyboards, rate limiting, and cron jobs.</p>
+        </details>
+        <details>
+          <summary>Can I export my SQLite data?</summary>
+          <p>Yes — use the built-in admin <code>/export [cursorId]</code> command in private chat for paginated JSON exports of users and Outbox counts.</p>
+        </details>
+      </div>
     </section>
   </main>
 
-  <footer class="container">
-    <span>MIT License · Built by <a href="https://github.com/SentinelBotsLabs">SentinelBotsLabs</a></span>
-    <span>
-      <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/blob/main/docs/guides/migrating-from-grammy-telegraf.md">Migration Guide</a> ·
-      <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/discussions">Discussions</a> ·
-      <a href="https://t.me/GramServerlessBot">@GramServerlessBot</a>
-    </span>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>MIT License · Built by <a href="https://github.com/SentinelBotsLabs">SentinelBotsLabs</a></span>
+      <span>
+        <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/blob/main/CONTRIBUTING.md">Contributing</a> ·
+        <a href="https://github.com/SentinelBotsLabs/telegram-serverless-bot/discussions">Discussions</a> ·
+        <a href="https://t.me/GramServerlessBot">@GramServerlessBot</a>
+      </span>
+    </div>
   </footer>
 
   <script>
+    const previews = {
+      start: {
+        metric: '4ms · Rate Gate OK',
+        cmd: '/start',
+        bot: '<strong>Telegram Serverless Starter Bot</strong><br><br>Hello, Developer! Running on Telegram Serverless V8 isolates.<br><code>/menu</code> · <code>/feedback</code> · <code>/remind</code> · <code>/whoami</code> · <code>/donate</code>',
+        kbd: ['🧭 Menu', '💬 Feedback', '🪪 Whoami', '⭐ Donate']
+      },
+      whoami: {
+        metric: '3ms · Zero DB read',
+        cmd: '/whoami',
+        bot: '🪪 <strong>Telegram Identity Card</strong><br><br>• <strong>User ID:</strong> <code>8542356631</code><br>• <strong>Name:</strong> Developer<br>• <strong>Username:</strong> @dev_user<br>• <strong>Chat Type:</strong> <code>private</code>',
+        kbd: ['🏠 Home']
+      },
+      donate: {
+        metric: '5ms · XTR + createInvoiceLink',
+        cmd: '/donate',
+        bot: '<strong>Support Starter Kit</strong><br><br>Demonstrates <strong>Telegram Stars (XTR)</strong> one-time invoices (<code>sendInvoice</code>) and 30-day recurring subscriptions (<code>createInvoiceLink</code>).',
+        kbd: ['⭐ 25 Stars', '⭐ 50 Stars', '🔄 Monthly 50 ⭐', '🏠 Home']
+      },
+      remind: {
+        metric: '6ms · sdk/tasks scheduled',
+        cmd: '/remind 30 Check deploy',
+        bot: '⏰ Scheduled reminder in <strong>30s</strong> via <code>sdk/tasks</code>:<br><em>Check deploy</em>',
+        kbd: []
+      }
+    };
+
+    function setPreview(key, btn) {
+      document.querySelectorAll('.tg-tab').forEach((el) => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const data = previews[key];
+      document.getElementById('tg-metric').textContent = data.metric;
+      const body = document.getElementById('tg-body');
+      const kbdHtml = data.kbd.length
+        ? `<div class="tg-kbd">${data.kbd.map((label) => `<div class="tg-kbd-btn">${label}</div>`).join('')}</div>`
+        : '';
+      body.innerHTML = `<div class="bubble-user">${data.cmd}</div><div class="bubble-bot">${data.bot}</div>${kbdHtml}`;
+    }
+
     function copySetup(btn) {
       const text = document.getElementById('setup-cmd').textContent;
       navigator.clipboard?.writeText(text).then(() => {
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copied';
         setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
       });
     }
+
+    setPreview('start', document.querySelector('.tg-tab'));
   </script>
 </body>
 </html>
