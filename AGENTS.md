@@ -56,3 +56,9 @@ Use `read_file` with targeted line ranges. Never guess SDK APIs or schema behavi
 3. **Review Cycles:** Run `review-bugbot` (plus `review-security` when touching auth, RBAC, sessions, or outbound/payment paths) until **0 findings**.
 4. **Docs Sync:** Update `docs/code-map/CODE_MAP.md`, `docs/specs/DEVELOPER_TRAPS.md`, `docs/CHANGELOG.md`, and `README.md` in the same task.
 5. **Final Verification:** Re-run `npm run check` and `npm test` after the final edit before claiming completion or committing (`caveman-commit`).
+
+---
+
+## Multi-Username Bot Identity Guardrail
+
+- **Numeric `bot.id` First (Never `bot.username` for Identity):** Telegram bots (including clones) can hold multiple active usernames (`active_usernames`, e.g. Fragment collectibles) that owners may reorder in BotFather at any time, changing `bot.username`. Never branch bot identity on `bot.username` comparison — always use immutable numeric `bot.id` (or the `<bot_id>:<secret>` token prefix). Use `bot.username` strictly for display and `t.me/` links; for `@bot` command/mention matching, keep a single helper backed by opportunistic `getMe()` caching (zero extra polling) that retains prior observed aliases when `active_usernames` is omitted on older Bot API versions.
